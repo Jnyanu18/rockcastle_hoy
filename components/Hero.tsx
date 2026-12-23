@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import HeroType from "./HeroType";
 import "./Hero.css";
 import HeroPlayCursor from "./HeroPlayCursor";
 import HeroVideoModal from "./HeroVideoModal";
@@ -39,6 +38,13 @@ export default function Hero() {
     };
   }, [open, src]);
 
+  const scrollDown = () => {
+    const target = document.getElementById("about");
+    if (!target) return;
+    if (window.__lenis) window.__lenis.scrollTo(target);
+    else target.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section id="home" className="sticky top-0 w-full overflow-hidden bg-ink text-canvas z-0">
       <h1 className="sr-only">Rock Castle — Experiences Un-Ltd.</h1>
@@ -46,10 +52,11 @@ export default function Hero() {
         className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden className="absolute inset-0 bg-black/45 pointer-events-none" />
       <DotPattern variant="hero" />
-      <div className="hero-type pointer-events-none absolute inset-0 z-10">
-        <HeroType />
-      </div>
       <HeroPlayCursor onPlay={() => setOpen(true)} />
+      <button type="button" className="hero-scroll-cue" onClick={scrollDown} aria-label="Scroll down">
+        <span className="hero-scroll-cue__mouse" aria-hidden="true"><i /></span>
+        <span className="hero-scroll-cue__label">Scroll</span>
+      </button>
       <HeroVideoModal isOpen={open} onClose={close} videoSrc={src} poster={poster}
         title="Rock Castle — Experiences Un-Ltd." />
     </section>

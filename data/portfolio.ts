@@ -127,7 +127,7 @@ export type CaseStudy = {
 
 // Sources: the two supplied films and the existing Green Wheels story.
 // Do not publish placeholder client identities or unverified impact numbers.
-export const caseStudies: CaseStudy[] = [
+const realCaseStudies: CaseStudy[] = [
   {
     slug: "mytrident-home-furnishing-show",
     brand: "myTrident",
@@ -218,3 +218,44 @@ export const caseStudies: CaseStudy[] = [
     video: "/video1.mp4",
   },
 ];
+
+// Demo entries so the case-study slider can be reviewed with 7 cards.
+// Replace the copy, images and names (or remove them in the admin) when real work is ready.
+const demoStudy = (n: number, title: string, tagline: string, hero: Photo, gallery: Photo[]): CaseStudy => ({
+  slug: `demo-case-study-${n}`,
+  brand: `Demo Brand ${String(n).padStart(2, "0")}`,
+  title,
+  heroTagline: tagline,
+  heroImage: hero,
+  briefHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
+  introduction: "What did the client need to achieve?",
+  brief: "Demo case study. Replace this text with the client brief.",
+  assignment: "Demo assignment.",
+  conceptHeading: "One clear concept.\nA consistent creative expression.",
+  strategy: "Demo strategy. Replace this text with how the idea was shaped.",
+  behindHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
+  execution: "Demo execution. Replace this text with how the experience was delivered.",
+  crafting: "Demo crafting notes.",
+  craftingImages: gallery.slice(0, 3),
+  production: "Demo production notes.",
+  productionImages: gallery.slice(0, 3),
+  onGround: "Demo on-ground notes.",
+  onGroundImages: gallery.slice(0, 3),
+  challenges: "Demo challenges.",
+  challengeImages: gallery.slice(0, 3),
+  outcomeHeading: "The experience is the story.\nThe evidence completes it.",
+  results: "Demo results.",
+  outcomeReach: "Demo reach.",
+  outcomeEngagement: "Demo engagement.",
+  outcomeBusiness: "Demo business impact.",
+  galleryImages: gallery,
+});
+
+const demoCaseStudies: CaseStudy[] = [
+  demoStudy(4, "Product Launch Evening", "Every reveal.", photo("cover-2", "Corporate event pavilion"), [photo("cover-2", "Corporate event pavilion"), lights, sound]),
+  demoStudy(5, "Leadership Summit", "Every idea, on stage.", lights, [lights, photo("cover-4", "Festival stage lighting"), sound]),
+  demoStudy(6, "City Roadshow Activation", "Every street, a stage.", photo("cover-3", "Immersive brand pavilion"), [photo("cover-3", "Immersive brand pavilion"), bikes, confetti]),
+  demoStudy(7, "Awards Night", "Every moment, celebrated.", confetti, [confetti, lights, sound]),
+];
+
+export const caseStudies: CaseStudy[] = [...realCaseStudies, ...demoCaseStudies];

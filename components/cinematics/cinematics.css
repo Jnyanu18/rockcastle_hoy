@@ -106,11 +106,6 @@
   scale: var(--cine-zoom, 1);
 }
 
-#home .hero-type {
-  translate: 0 var(--cine-drift, 0px);
-  opacity: var(--cine-fade, 1);
-}
-
 .cine-hero-dim {
   position: absolute;
   inset: 0;

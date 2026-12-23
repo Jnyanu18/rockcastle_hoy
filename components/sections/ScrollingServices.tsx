@@ -123,8 +123,10 @@ function MediaRail({ media }: { media: CaseStudy[] }) {
             onClick={e => { if (e.detail && dragged.current) e.preventDefault(); }}
             draggable={false}>
             <PortfolioImage image={study.heroImage} sizes="(max-width: 767px) 76vw, 30vw" eager />
-            <span className="study-name">{study.brand}<span aria-hidden>↗</span></span>
-            <span className="sr-only">{study.title}</span>
+            <span className="study-name">
+              <span className="study-name__brand">{study.brand}</span>
+              <b>{study.title}</b>
+            </span>
           </Link>
         ))}
       </div>

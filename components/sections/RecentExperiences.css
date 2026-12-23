@@ -1,12 +1,8 @@
 /* ==========================================================================
-   Featured Work — Original 2D Interactive Gallery
-   Desktop (>760px):
-     - .fe: display: grid; grid-template-rows: repeat(2, minmax(0, 1fr));
-            width: 100%; height: calc(100dvh - var(--navbar-height)); gap: 0;
-     - Two .fe-row wrappers (flex-direction: row; flex-wrap: nowrap; 4 children each)
-     - Horizontal card width expansion via smooth flex-grow transition
-   Mobile (<=760px):
-     - Preserves 2D grid (2 columns x 4 rows) without vertical strip stacking
+   Featured Work — fisheye grid
+   Desktop (>760px): one 4 x 2 grid. Hovering a photo grows its column AND its
+     row; every other cell shrinks to share the rest (tracks transition in fr).
+   Mobile (<=760px): 2 columns x 4 rows, tap to enlarge, tap again to reset.
    ========================================================================== */
 
 .recent-experiences.fisheye {
@@ -31,7 +27,7 @@
   color: var(--ink);
   isolation: isolate;
   scroll-margin-top: var(--navbar-height);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .recent-experiences.fisheye.recent-experiences--embedded {
@@ -41,31 +37,28 @@
 .fisheye .fe {
   position: relative;
   z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+/* One 4 x 2 grid. The hovered cell's column and row grow (set inline from React);
+   the transition below animates the track sizes — that is the fisheye motion.
+   Use fr units only so tracks interpolate. 1px gaps over a tinted background draw the hairlines. */
+.fisheye .fe-grid {
   display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 1px;
   width: 100%;
   height: 100%;
-  gap: 0;
+  background: var(--hairline);
+  transition:
+    grid-template-columns var(--speed) var(--ease),
+    grid-template-rows var(--speed) var(--ease);
 }
 
-.fisheye .fe-row {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  gap: 0;
-}
-
-.fisheye .fe-row--bottom {
-  border-top: 1px solid var(--hairline);
-}
-
-/* Individual Project / Intro Cards (4 direct children per .fe-row) */
+/* Individual Project / Intro Cards (8 direct children of .fe-grid) */
 .fisheye .fc {
-  flex: 1 1 0%;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -83,11 +76,6 @@
   appearance: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: flex-grow var(--speed) var(--ease);
-}
-
-.fisheye .fe-row > .fc + .fc {
-  border-left: 1px solid var(--hairline);
 }
 
 .fisheye .fc img {
@@ -153,7 +141,7 @@
 
 /* Typography Tokens */
 .fisheye .mono {
-  font-family: var(--font-martian-mono), ui-monospace, monospace;
+  font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -230,20 +218,21 @@
 }
 
 .fisheye .fc.lab .lab-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(6px, 0.5vw, 9px);
+  display: inline-block;
   font-size: clamp(10px, 0.78vw, 13px);
   line-height: 1.25;
   color: var(--ink);
 }
 
+/* Small orange square at the top-right of the label, same as the "Who we are" label. */
 .fisheye .fc.lab .dot {
   display: inline-block;
-  width: clamp(6px, 0.55vw, 9px);
-  height: clamp(6px, 0.55vw, 9px);
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.28em;
+  vertical-align: super;
   background: var(--accent);
-  flex-shrink: 0;
+  border-radius: 1px;
 }
 
 .fisheye .fc.lab h2 {
@@ -263,6 +252,31 @@
   color: var(--mute);
 }
 
+/* Desktop: the intro tile's text scales with the tile itself, so it never overflows when the tile
+   is squeezed (e.g. while a photo in the other row is hovered). */
+@media (min-width: 761px) {
+  .fisheye .fc.lab {
+    container-type: size;
+  }
+
+  .fisheye .fc.lab .lab-inner {
+    padding: clamp(14px, 6cqmin, 40px);
+  }
+
+  .fisheye .fc.lab .lab-kicker {
+    font-size: clamp(10px, 3cqmin, 13px);
+  }
+
+  .fisheye .fc.lab h2 {
+    padding-block: 0;
+    font-size: clamp(15px, min(9cqw, 13cqh), 48px);
+  }
+
+  .fisheye .fc.lab .lab-caption {
+    font-size: clamp(9.5px, 2.8cqmin, 12.5px);
+  }
+}
+
 /* ==========================================================================
    Phones (<= 760px): 2 columns x 4 rows 2D grid inside existing row wrappers
    (Preserves 2D grid — NEVER stacks cards into full-width vertical strips)
@@ -273,54 +287,9 @@
     min-height: 460px;
   }
 
-  .fisheye .fe {
-    grid-template-rows: 1fr 1fr;
-  }
-
-  .fisheye .fe-row {
-    display: grid;
-    grid-template-columns: var(--mob-cols, 1fr 1fr);
-    grid-template-rows: var(--mob-rows, 1fr 1fr);
-    transition:
-      grid-template-columns var(--speed) var(--ease),
-      grid-template-rows var(--speed) var(--ease);
-  }
-
-  .fisheye .fe-row > .fc + .fc {
-    border-left: 0;
-  }
-
-  .fisheye .fe-row > .fc {
-    box-shadow: inset 1px 0 0 var(--hairline), inset 0 1px 0 var(--hairline);
-  }
-
-  .fisheye .fe-row--top > .fc:nth-child(-n + 2) {
-    box-shadow: inset 1px 0 0 var(--hairline);
-  }
-
-  .fisheye .fe-row--top > .fc:nth-child(2n + 1) {
-    box-shadow: inset 0 1px 0 var(--hairline);
-  }
-
-  .fisheye .fe-row--top > .fc:first-child {
-    box-shadow: none;
-  }
-
-  .fisheye .fe-row--bottom {
-    border-top: 1px solid var(--hairline);
-  }
-
-  .fisheye .fe-row--bottom > .fc:nth-child(2n + 1) {
-    box-shadow: inset 0 1px 0 var(--hairline);
-  }
-
-  .fisheye .fe-row--bottom > .fc:first-child,
-  .fisheye .fe-row--bottom > .fc:nth-child(2) {
-    box-shadow: inset 1px 0 0 var(--hairline);
-  }
-
-  .fisheye .fe-row--bottom > .fc:first-child {
-    box-shadow: none;
+  .fisheye .fe-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
   }
 
   .fisheye .fc.lab {
@@ -333,12 +302,6 @@
 
   .fisheye .fc.lab .lab-kicker {
     font-size: 9px;
-    gap: 5px;
-  }
-
-  .fisheye .fc.lab .dot {
-    width: 6px;
-    height: 6px;
   }
 
   .fisheye .fc.lab h2 {
@@ -372,9 +335,16 @@
   }
 }
 
+/* Bottom-row captions sit a little higher so they stay on screen even when the section is
+   scrolled slightly out of alignment with the bottom of the window. */
+@media (min-width: 761px) {
+  .fisheye .fe-grid > .fc:nth-child(n + 5) .fl {
+    bottom: clamp(56px, 8vh, 80px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fisheye *,
-  .fisheye .fe-row {
+  .fisheye * {
     transition: none !important;
   }
 }

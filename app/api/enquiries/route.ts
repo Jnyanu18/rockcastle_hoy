@@ -18,8 +18,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body) || body.website) return failure(400);
 
-  const compact = body._compact === true;
-  const { values, errors } = validate(body as Record<string, unknown>, { compact });
+  const { values, errors } = validate(body as Record<string, unknown>);
   if (Object.keys(errors).length) return Response.json({ sent: false, errors }, { status: 422 });
 
   const destination = process.env.LEAD_WEBHOOK_URL;

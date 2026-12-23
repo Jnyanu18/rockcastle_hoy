@@ -35,14 +35,6 @@ export const videoSources = {
   social: "/video1.mp4",
 };
 
-export const heroType = {
-  useHandFont: false,
-  // Original monoline word sketch for the hero, in a 360 × 112 coordinate space.
-  stroke: "M39 28 Q36 58 25 94 M7 35 C29 12 107 2 112 27 Q118 51 22 63 Q61 66 113 105 M161 26 C121 7 88 98 135 93 C173 89 194 4 147 19 M258 34 C272 -1 205 15 192 62 C180 104 222 99 255 71 M288 17 Q279 58 267 95 M350 12 Q302 43 270 62 Q302 68 342 98",
-  rock: "ROCK",
-  castle: "CASTLE",
-};
-
 export const social = {
   linkedin: "https://www.linkedin.com/company/rock-castle-entertainment-pvt-ltd",
   instagram: "https://www.instagram.com/rockcastle.experiences",

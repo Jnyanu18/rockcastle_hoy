@@ -214,10 +214,6 @@ export default function Dashboard({ initial, email }: { initial: SiteData; email
               <div><strong>Company / Brand</strong><span>{activeEnquiry.values.company || "—"}</span></div>
               <div><strong>Email</strong><span>{activeEnquiry.values.email ? <a href={`mailto:${activeEnquiry.values.email}`}>{activeEnquiry.values.email}</a> : "—"}</span></div>
               <div><strong>Phone / WhatsApp</strong><span>{activeEnquiry.values.phone || "—"}</span></div>
-              <div><strong>Preferred Contact</strong><span>{activeEnquiry.values.preferredContact || "—"}</span></div>
-              <div><strong>Referral Source</strong><span>{activeEnquiry.values.referralSource || "—"}</span></div>
-              <div><strong>NDA Requested</strong><span>{activeEnquiry.values.ndaRequired || "No"}</span></div>
-              <div><strong>Reference Link</strong><span>{activeEnquiry.values.referenceUrl ? <a href={activeEnquiry.values.referenceUrl} target="_blank" rel="noreferrer">{activeEnquiry.values.referenceUrl}</a> : "—"}</span></div>
             </div>
             <div className="admin-enquiry-brief"><strong>Requirement Details / Brief</strong><p>{activeEnquiry.values.message}</p></div>
           </> : <div className="admin-empty">Select an enquiry to view its brief details.</div>}</div></div>}

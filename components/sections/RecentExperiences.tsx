@@ -33,33 +33,18 @@ type Cell =
   | { kind: "label"; key: string }
   | { kind: "photo"; key: string; photoIndex: number; item: ReturnType<typeof useSiteData>["fisheye"]["items"][number] };
 
-/**
- * Computes per-card flex-grow weight inside a single horizontal row.
- * Inactive row returns 1 (equal 25% cards); intro card stays ~25% when a sibling in Row 1 grows.
- */
-function getDesktopFlexGrow(rowCells: Cell[], colIndex: number, activeColInRow: number | null): number {
-  if (activeColInRow === null) return 1;
-  const hasLabel = rowCells.some((c) => c.kind === "label");
-  if (hasLabel) {
-    // 1.3 / (1.3 + 2.65 + 0.625 + 0.625) = 25.00% intro stability, 51.0% active expansion
-    if (rowCells[colIndex].kind === "label") return 1.3;
-    return colIndex === activeColInRow ? 2.65 : 0.625;
-  }
-  return colIndex === activeColInRow ? 2.65 : 0.78;
-}
+/* How much the hovered column / row grows; every other track shares the rest (see fisheye-grid spec). */
+const GROW_COL = "2.6fr";
+const GROW_ROW = "1.8fr";
 
-/**
- * Computes 2x2 subgrid tracks for narrow phones (<= 760px) inside each 4-card row wrapper
- * so mobile remains a true 2-column x 4-row 2D gallery (never 8 vertical stacked strips).
- */
-function getMobileSubgridStyle(activeInRow: number | null): CSSProperties | undefined {
-  if (activeInRow === null) return undefined;
-  const c = activeInRow % 2;
-  const r = Math.floor(activeInRow / 2);
-  return {
-    "--mob-cols": c === 0 ? "1.9fr 1fr" : "1fr 1.9fr",
-    "--mob-rows": r === 0 ? "1.65fr 1fr" : "1fr 1.65fr",
-  } as CSSProperties;
+/** Grid tracks for the active cell: its column and its row grow, all others stay 1fr. */
+function getGridTracks(active: number | null, cols: number, rows: number): CSSProperties | undefined {
+  if (active === null) return undefined;
+  const c = active % cols;
+  const r = Math.floor(active / cols);
+  const track = (n: number, grown: number, size: string) =>
+    Array.from({ length: n }, (_, j) => (j === grown ? size : "1fr")).join(" ");
+  return { gridTemplateColumns: track(cols, c, GROW_COL), gridTemplateRows: track(rows, r, GROW_ROW) };
 }
 
 export default function RecentExperiences({ embedded = false }: { embedded?: boolean }) {
@@ -67,6 +52,7 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
   const sectionRef = useRef<HTMLElement>(null);
   const lastInputRef = useRef<string>("mouse");
   const [active, setActive] = useState<number | null>(null);
+  const [phone, setPhone] = useState(false);
 
   const items = [...fisheye.items].sort((a, b) => a.order - b.order);
   const labelSlot = Math.max(0, Math.min(items.length, fisheye.label.position));
@@ -122,8 +108,10 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
   // Reset active card when crossing mobile breakpoint.
   useEffect(() => {
     const mob = matchMedia("(max-width: 760px)");
-    mob.addEventListener("change", reset);
-    return () => mob.removeEventListener("change", reset);
+    const sync = () => { setPhone(mob.matches); reset(); };
+    setPhone(mob.matches);
+    mob.addEventListener("change", sync);
+    return () => mob.removeEventListener("change", sync);
   }, [reset]);
 
   useLayoutEffect(() => {
@@ -155,90 +143,72 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
 
   if (!items.length) return null;
 
-  const row0 = cells.slice(0, 4);
-  const row1 = cells.slice(4, 8);
-  const activeInRow0 = active !== null && active < 4 ? active : null;
-  const activeInRow1 = active !== null && active >= 4 ? active - 4 : null;
+  const cols = phone ? 2 : 4;
+  const rows = phone ? 4 : 2;
 
-  const renderRow = (rowCells: Cell[], rowIndex: number, activeInRow: number | null) => {
-    const baseOffset = rowIndex * 4;
+  const renderCell = (cell: Cell, cellIndex: number) => {
+    if (cell.kind === "label") {
+      return (
+        <div
+          className="fc lab"
+          key={cell.key}
+          onPointerEnter={(e) => {
+            lastInputRef.current = e.pointerType || "mouse";
+            if (e.pointerType === "mouse") reset();
+          }}
+        >
+          <div className="lab-inner">
+            <span className="mono lab-kicker">
+              {fisheye.label.kicker}
+              <i className="dot" aria-hidden="true" />
+            </span>
+            <h2>{fisheye.label.title}</h2>
+            <span className="mono lab-caption">{fisheye.label.caption}</span>
+          </div>
+        </div>
+      );
+    }
+
+    const isActive = active === cellIndex;
+    const { item, photoIndex } = cell;
+
     return (
-      <div
-        className={`fe-row fe-row--${rowIndex === 0 ? "top" : "bottom"}`}
-        style={getMobileSubgridStyle(activeInRow)}
-      >
-        {rowCells.map((cell, colIndex) => {
-          const cellIndex = baseOffset + colIndex;
-          const grow = getDesktopFlexGrow(rowCells, colIndex, activeInRow);
-          const cardStyle: CSSProperties = { flexGrow: grow };
-
-          if (cell.kind === "label") {
-            return (
-              <div
-                className="fc lab"
-                key={cell.key}
-                style={cardStyle}
-                onPointerEnter={(e) => {
-                  lastInputRef.current = e.pointerType || "mouse";
-                  if (e.pointerType === "mouse") reset();
-                }}
-              >
-                <div className="lab-inner">
-                  <span className="mono lab-kicker">
-                    <i className="dot" aria-hidden="true" />
-                    {fisheye.label.kicker}
-                  </span>
-                  <h2>{fisheye.label.title}</h2>
-                  <span className="mono lab-caption">{fisheye.label.caption}</span>
-                </div>
-              </div>
-            );
+      <button
+        type="button"
+        key={cell.key}
+        className={`fc fc--photo${isActive ? " act" : ""}`}
+        data-i={photoIndex}
+        aria-pressed={isActive}
+        aria-label={`${item.category}: ${item.title}`}
+        onPointerDown={(e) => {
+          lastInputRef.current = e.pointerType || "touch";
+        }}
+        onPointerEnter={(e) => {
+          lastInputRef.current = e.pointerType || "mouse";
+          if (e.pointerType === "mouse") setActive(cellIndex);
+        }}
+        onFocus={() => {
+          if (lastInputRef.current === "keyboard") {
+            setActive(cellIndex);
           }
-
-          const isActive = active === cellIndex;
-          const { item, photoIndex } = cell;
-
-          return (
-            <button
-              type="button"
-              key={cell.key}
-              className={`fc fc--photo${isActive ? " act" : ""}`}
-              data-i={photoIndex}
-              aria-pressed={isActive}
-              aria-label={`${item.category}: ${item.title}`}
-              style={cardStyle}
-              onPointerDown={(e) => {
-                lastInputRef.current = e.pointerType || "touch";
-              }}
-              onPointerEnter={(e) => {
-                lastInputRef.current = e.pointerType || "mouse";
-                if (e.pointerType === "mouse") setActive(cellIndex);
-              }}
-              onFocus={() => {
-                if (lastInputRef.current === "keyboard") {
-                  setActive(cellIndex);
-                }
-              }}
-              onClick={(e) => {
-                if (lastInputRef.current === "mouse" && e.detail > 0) return;
-                setActive((prev) => (prev === cellIndex ? null : cellIndex));
-              }}
-            >
-              <PortfolioImage
-                image={item.image}
-                eager
-                sizes="(max-width: 760px) 60vw, 52vw"
-                style={{ objectPosition: getFocalPosition(item.image?.src) }}
-              />
-              <span className="no mono">{pad(photoIndex + 1)}</span>
-              <div className="fl">
-                <span className="mono">{item.category}</span>
-                <b>{item.title}</b>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+        }}
+        onClick={(e) => {
+          if (lastInputRef.current === "mouse" && e.detail > 0) return;
+          setActive((prev) => (prev === cellIndex ? null : cellIndex));
+        }}
+      >
+        <PortfolioImage
+          image={item.image}
+          eager
+          sizes="(max-width: 760px) 60vw, 52vw"
+          style={{ objectPosition: getFocalPosition(item.image?.src) }}
+        />
+        <span className="no mono">{pad(photoIndex + 1)}</span>
+        <div className="fl">
+          <span className="mono">{item.category}</span>
+          <b>{item.title}</b>
+        </div>
+      </button>
     );
   };
 
@@ -259,8 +229,9 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) reset();
         }}
       >
-        {renderRow(row0, 0, activeInRow0)}
-        {renderRow(row1, 1, activeInRow1)}
+        <div className="fe-grid" style={getGridTracks(active, cols, rows)}>
+          {cells.map(renderCell)}
+        </div>
       </div>
     </section>
   );

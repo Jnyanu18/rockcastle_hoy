@@ -30,6 +30,39 @@ export default function StageLineAnimation({ className = "", centered = false }:
     return () => observer.disconnect();
   }, []);
 
+  /* Desktop, "Who we are": the top of the stage lines up with the last line of the intro text
+     ("Let's turn yours into an experience."), and the section is padded to fit what hangs below it. */
+  useEffect(() => {
+    const wrap = containerRef.current;
+    const section = wrap?.closest<HTMLElement>(".rcf-who--embedded");
+    const sub = section?.querySelector<HTMLElement>(".rcf-who__sub");
+    if (!wrap || !section || !sub) return;
+    const GAP = 22;
+    const svg = wrap.querySelector<SVGElement>(".stage-svg");
+    const place = () => {
+      if (window.innerWidth <= 900 || !svg) {
+        wrap.style.bottom = "";
+        section.style.paddingBottom = "";
+        return;
+      }
+      const line = parseFloat(getComputedStyle(sub).lineHeight) || 22;
+      const stageH = svg.getBoundingClientRect().height;
+      const artY = svg.querySelector<SVGGraphicsElement>(".stage-ink")?.getBBox().y ?? 0;
+      const artTopOffset = artY * stageH / 650;
+      wrap.style.bottom = `${GAP}px`;
+      section.style.paddingBottom = `${Math.max(GAP, stageH - artTopOffset - line + GAP)}px`;
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(section);
+    ro.observe(sub);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+
   return (
     <div
       ref={containerRef}

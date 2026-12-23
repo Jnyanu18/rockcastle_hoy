@@ -9,7 +9,6 @@ export function WhoWeAre({ about, embedded = false }: { about: SiteData["about"]
     <Section id="about" className={embedded ? "rcf-who rcf-who--embedded" : "rcf-who"}>
       {!embedded && <DotPattern variant="peach" />}
       <span className="rcf-eyebrow">{about.label}<i /></span>
-      <span className="rcf-index">[ 01 ]</span>
       <div className="rcf-who__body">
         <h2>{about.title[0]}<br />{about.title[1]}</h2>
         <p className="rcf-who__lead">{about.intro}</p>

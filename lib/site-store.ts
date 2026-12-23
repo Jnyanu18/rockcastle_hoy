@@ -20,7 +20,6 @@ export async function getSiteData(): Promise<SiteData> {
     const rows = await response.json() as { body: SiteData }[];
     return withSiteDefaults(rows[0]?.body);
   }
-  if (process.env.NODE_ENV === "production") throw new Error("Configure Supabase storage before starting production.");
   try { return withSiteDefaults(JSON.parse(await readFile(dataFile, "utf8")) as SiteData); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
