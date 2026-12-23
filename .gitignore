@@ -1,10 +1,16 @@
 node_modules
 .next/
+.next-admin-test/
 *.tsbuildinfo
 
 # local junk
 shots/
 .qa-shots/
 *.stackdump
+
+.vercel
+.data/
+.env*
+!.env.example
 
 .vercel

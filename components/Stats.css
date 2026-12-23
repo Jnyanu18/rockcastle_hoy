@@ -212,12 +212,12 @@
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   animation: floatReactionUp 4.4s linear infinite;
-  will-change: bottom, transform, opacity;
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
 .hoy-reaction-heart {
-  background-color: #ee7d2e;
+  background-color: #151515;
 }
 
 .hoy-reaction-like {
@@ -274,4 +274,8 @@
 .hoy-stats-art.is-in img { clip-path: inset(0 0 0 0); }
 @media (prefers-reduced-motion: reduce) {
   .hoy-stats-art img { clip-path: none; transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoy-reactions-stream { display: none; }
 }

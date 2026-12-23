@@ -164,6 +164,12 @@ export function GlobalMagnetic({ selector = DEFAULT_MAGNETIC_SELECTOR, strength 
     const cleanups = new Map()
 
     const scanAndBind = () => {
+      cleanups.forEach((cleanup, el) => {
+        if (!el.isConnected) {
+          cleanup()
+          cleanups.delete(el)
+        }
+      })
       const els = document.querySelectorAll(selector)
       els.forEach((el) => {
         if (!cleanups.has(el)) {

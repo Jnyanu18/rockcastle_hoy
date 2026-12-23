@@ -1,0 +1,157 @@
+#home {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.hero-signature {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(clamp(270px, 28vw, 480px), 72vw, 58dvh);
+  container-type: inline-size;
+  color: var(--rc-orange);
+}
+
+.hero-signature svg {
+  display: block;
+  width: 100%;
+}
+
+.hero-ink-base { opacity: .26; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ink-base { display: none; }
+}
+
+.hero-script {
+  display: block;
+  text-align: center;
+  font: italic 700 29cqi/1 var(--font-hand, var(--font-editorial));
+}
+
+.hero-castle {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.09em;
+  font: 700 20.5cqi/1 var(--font-body);
+  letter-spacing: -0.025em;
+  color: #f4f6f9;
+}
+
+.hero-trigger {
+  cursor: pointer;
+}
+
+.hero-trigger:focus-visible {
+  outline-offset: -6px;
+}
+
+.hero-play {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 77%;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: 88px;
+  height: 88px;
+}
+
+.hero-trigger[data-tracking] {
+  cursor: none;
+}
+
+.hero-trigger[data-tracking] .hero-play {
+  top: 0;
+  left: 0;
+  transform: translate3d(var(--play-x), var(--play-y), 0) translate(-50%, -50%);
+}
+
+@media (max-height: 480px) {
+  .hero-signature { top: 56%; }
+  .hero-play { left: 86%; top: 73%; }
+}
+
+
+/* The brand lettering writes in place while the film remains full screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-signature svg .hero-ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: heroInk 7.2s ease-in-out both infinite;
+  }
+
+  .hero-castle span {
+    animation: heroCastleLetter 7.2s cubic-bezier(.22, 1, .36, 1) both infinite;
+  }
+
+  .hero-script {
+    animation: heroCastleLetter 7.2s cubic-bezier(.22, 1, .36, 1) both infinite;
+  }
+
+  html.cine-intro .hero-signature svg .hero-ink,
+  html.cine-intro .hero-castle span,
+  html.cine-intro .hero-script {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes heroInk {
+  0%, 5% { stroke-dashoffset: 1; }
+  32%, 78% { stroke-dashoffset: 0; }
+  98%, 100% { stroke-dashoffset: -1; }
+}
+
+@keyframes heroCastleLetter {
+  0%, 9% { opacity: .72; transform: translateY(.07em); }
+  24%, 95% { opacity: 1; transform: translateY(0); }
+  100% { opacity: .72; transform: translateY(-.04em); }
+}
+
+/* Hero Play Cursor: rotating + assembly and inward radial text conveyors */
+@keyframes plusRotateClockwise {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spokeInwardPlay {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-38px);
+  }
+}
+
+@keyframes spokeInwardVideo {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-44px);
+  }
+}
+
+.anim-plus-rotate {
+  animation: plusRotateClockwise 24s linear infinite;
+  will-change: transform;
+}
+
+.anim-spoke-play {
+  animation: spokeInwardPlay 1.15s linear infinite;
+  will-change: transform;
+}
+
+.anim-spoke-video {
+  animation: spokeInwardVideo 1.33s linear infinite;
+  will-change: transform;
+}
+

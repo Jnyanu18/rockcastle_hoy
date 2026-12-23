@@ -10,16 +10,43 @@ export const brand = {
 };
 
 export const navigation = [
-  { label: "Work", href: "#recent-experiences" },
-  { label: "About", href: "#about" },
-  { label: "Process", href: "#process" },
-  { label: "Services", href: "#capabilities" },
+  { label: "Home", href: "/", id: "home" },
+  { label: "Who We Are", href: "/#about", id: "about" },
+  { label: "Featured", href: "/#recent-experiences", id: "recent-experiences" },
+  { label: "Our Clients", href: "/#clients", id: "clients" },
+  { label: "Case Studies", href: "/#services", id: "services" },
+  { label: "Our Team", href: "/#leadership", id: "leadership" },
+  { label: "Contact", href: "/contact", id: "brief" },
 ];
+
+export const about = {
+  label: "Who we are",
+  title: ["We turn ideas", "into experiences."],
+  intro: "Rock Castle Entertainment is an integrated experiential agency transforming ideas into meaningful, memorable experiences. From strategy and creative thinking to design, production and on-ground execution, we bring brands to life through events, activations, exhibitions and immersive experiences. Driven by creativity and backed by execution expertise, we create experiences that connect people, spark conversations and leave a lasting impact.",
+  sub: ["Big ideas deserve more than execution.", "Let’s turn yours into an experience."],
+};
+
+export const videoSources = {
+  desktop: "/rockcastle.mp4",
+  mobile: "",
+  mobileQuery: "(max-width: 767px) and (orientation: portrait)",
+  poster: "/stills/mytrident-hall.jpg",
+  mobilePoster: "",
+  social: "/video1.mp4",
+};
+
+export const heroType = {
+  useHandFont: false,
+  // Original monoline word sketch for the hero, in a 360 × 112 coordinate space.
+  stroke: "M39 28 Q36 58 25 94 M7 35 C29 12 107 2 112 27 Q118 51 22 63 Q61 66 113 105 M161 26 C121 7 88 98 135 93 C173 89 194 4 147 19 M258 34 C272 -1 205 15 192 62 C180 104 222 99 255 71 M288 17 Q279 58 267 95 M350 12 Q302 43 270 62 Q302 68 342 98",
+  rock: "ROCK",
+  castle: "CASTLE",
+};
 
 export const social = {
   linkedin: "https://www.linkedin.com/company/rock-castle-entertainment-pvt-ltd",
   instagram: "https://www.instagram.com/rockcastle.experiences",
-  whatsapp: "https://wa.me/919717733823",
+  showInstagram: true,
 };
 
 export const hero = {
@@ -64,8 +91,8 @@ export const statement = {
     "Rock Castle is India's premier experiential powerhouse — trusted not for chasing volume, but for engineering moments that land. From monumental brand activations and immersive festivals to corporate summits and live spectacles, every detail is crafted with precision, from first concept to global-scale execution.",
   sub: "Looking for a partner that turns scale into benchmark experiences? Let’s talk.",
   ctas: [
-    { label: "Connect", href: "#contact", primary: true },
-    { label: "Our work", href: "#recent-experiences", primary: false },
+    { label: "Connect", href: "/contact", primary: true },
+    { label: "Featured", href: "#recent-experiences", primary: false },
   ],
 };
 
@@ -178,6 +205,7 @@ export const contact = {
 };
 
 export const footer = {
+  logo: "/rockcastle-logo.jpg",
   office: {
     title: "Office",
     lines: [
@@ -188,7 +216,7 @@ export const footer = {
   },
   contact: {
     title: "Contact",
-    lines: ["+91 97177 33823", "info@rockcastle.in"],
+    lines: ["+91 97177 33823", "info@rockcastle.in", "+91 98102 22642"],
   },
   sitemap: {
     title: "Sitemap",

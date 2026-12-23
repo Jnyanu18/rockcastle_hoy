@@ -21,7 +21,7 @@ type Props = {
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const REVEALED = { y: "0%", opacity: 1 };
-const HIDDEN = { y: "110%", opacity: 0 };
+const HIDDEN = { y: "75%", opacity: 0 };
 
 /**
  * Masks each word (or character) behind `overflow: hidden` and slides it up
@@ -39,7 +39,7 @@ export default function SlideUpText({
   stagger = 0.02,
   delay = 0,
   className = "",
-  threshold = 0.15,
+  threshold = 0.05,
 }: Props) {
   const { ref, inView } = useInView<HTMLSpanElement>(threshold);
   const revealed = gate && inView;
@@ -57,7 +57,7 @@ export default function SlideUpText({
           className="slide-up-text__unit"
           initial={HIDDEN}
           animate={revealed ? REVEALED : HIDDEN}
-          transition={{ duration: 0.65, delay: delay + index * stagger, ease: EASE_OUT_EXPO }}
+          transition={{ duration: 0.4, delay: delay + index * stagger, ease: EASE_OUT_EXPO }}
         >
           {content}
         </motion.span>

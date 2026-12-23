@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useMagnetic } from './hooks/useMagnetic'
+import { navigation as links } from '@/lib/content'
+import { useSiteData } from '@/components/SiteDataProvider'
+import { contactConfig } from '@/lib/enquiry'
+import ContactDrawer from './ContactDrawer'
+import useOverlay from './hooks/useOverlay'
 import './Navigation.css'
 
 /** Walks up from `el` to find the nearest non-transparent background-color. */
@@ -31,15 +36,16 @@ function getEffectiveBg(el) {
  */
 function getNavThemeForBackground(navEl, scrollY, pathname) {
   const isHome = !pathname || pathname === '/'
+  const isHeroPage = isHome || pathname.startsWith('/case-studies/')
   const currentY = scrollY ?? (typeof window !== 'undefined' ? (window.__lenis?.scroll ?? window.scrollY) : 0)
 
-  // 1. If at the top of the home page, it must be transparent like before!
-  if (isHome && currentY <= 30) {
+  // 1. If at the top of a hero-led page, navbar stays transparent over the hero!
+  if (isHeroPage && currentY <= 30) {
     return 'transparent'
   }
 
   if (!navEl || typeof document.elementsFromPoint !== 'function') {
-    return isHome ? 'transparent' : 'cement'
+    return isHeroPage ? 'transparent' : 'cement'
   }
 
   const rect = navEl.getBoundingClientRect()
@@ -48,28 +54,28 @@ function getNavThemeForBackground(navEl, scrollY, pathname) {
   const stack = document.elementsFromPoint(sampleX, sampleY)
   const behind = stack.find((el) => !navEl.contains(el) && el !== navEl)
   if (!behind) {
-    return isHome ? 'transparent' : 'cement'
+    return isHeroPage ? 'transparent' : 'cement'
   }
 
-  // 2. Over hero section (#home), navbar must be transparent like before!
-  const homeSection = behind.closest('#home')
+  // 2. Over hero sections (#home or case-study hero banner), navbar stays transparent!
+  const homeSection = behind.closest('#home, .study-hero-banner')
   if (homeSection) {
     return 'transparent'
   }
 
   // 3. Direct section identifier check for orangish / peach sections
-  // When on orange/peach background, navbar must be the color of featured work section (#dcdcdc cement)!
+  // When on orange/peach background, navbar must be cement (#dcdcdc)!
   const orangeSection = behind.closest(
-    '#about, .rcf-who, #stats, .hoy-stats-section, #services, .servicesBlock, .rcf-stories, #leadership, .leadership, #insta-feed, #contact'
+    '#about, .rcf-who, #recent-experiences, .recent-experiences, #stats, .hoy-stats-section, #services, .servicesBlock, .rcf-stories, #leadership, .leadership, #insta-feed, #contact, .study-band--peach'
   )
   if (orangeSection) {
     return 'cement'
   }
 
-  // 4. Direct section identifier check for greyish / cement sections
-  // When on greyish background, navbar must be orange (#ee7d2e)!
+  // 4. Direct section identifier check for greyish / cement / white sections
+  // When on greyish/white background, navbar must be orange (#ee7d2e)!
   const greyishSection = behind.closest(
-    '#recent-experiences, .recent-experiences, .rcf-featured, #awards, .awards-section, #clients, .clients, footer, .footer'
+    '.rcf-featured, #awards, .awards-section, #clients, .clients, footer, .footer, .study-band--grey, .study-band--white'
   )
   if (greyishSection) {
     return 'orange'
@@ -87,20 +93,29 @@ function getNavThemeForBackground(navEl, scrollY, pathname) {
 }
 
 export default function Navigation() {
+  const { social } = useSiteData()
+  const pathname = usePathname() || '/'
+  const isHeroRoute = pathname === '/' || pathname.startsWith('/case-studies/')
   const [scrolled, setScrolled] = useState(false)
-  const [navTheme, setNavTheme] = useState('transparent') // 'transparent' | 'cement' | 'orange'
+  const [navTheme, setNavTheme] = useState(isHeroRoute ? 'transparent' : 'cement') // 'transparent' | 'cement' | 'orange'
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
 
   const navRef = useRef(null)
-  const pathname = usePathname() || '/'
-  const router = useRouter()
+  const menu = useRef(null)
+  const [contactOpen, setContactOpen] = useState(false)
+  const closeContact = useCallback(() => {
+    setContactOpen(false)
+    if (location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search)
+  }, [])
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  useOverlay(menuOpen, menu, closeMenu)
 
   useMagnetic(navRef, '.nav__link, .nav__social-link', 0.25)
 
   // Scroll detection: theme adaptation, scrolled state, and dynamic hero-to-corner spread
   const scrolledRef = useRef(false)
-  const themeRef = useRef('transparent')
+  const themeRef = useRef(isHeroRoute ? 'transparent' : 'cement')
   const activeSectionRef = useRef('home')
   const lastProgressRef = useRef(-1)
 
@@ -108,15 +123,7 @@ export default function Navigation() {
     // Cache section bounds to avoid querying getBoundingClientRect() on every frame
     let watchBounds = []
 
-    const sectionWatchList = [
-      { id: 'contact', navKey: 'contact' },
-      { id: 'leadership', navKey: 'team' },
-      { id: 'services', navKey: 'services' },
-      { id: 'capabilities', navKey: 'services' },
-      { id: 'recent-experiences', navKey: 'our-work' },
-      { id: 'about', navKey: 'about' },
-      { id: 'home', navKey: 'home' },
-    ]
+    const sectionWatchList = links.map(({ id }) => ({ id, navKey: id })).reverse()
 
     const measureSections = () => {
       const scrollY = window.__lenis?.scroll ?? window.scrollY
@@ -173,7 +180,7 @@ export default function Navigation() {
       }
 
       // Detect active section for navbar link indicator
-      let currentSec = 'home'
+      let currentSec = ''
       for (let i = 0; i < watchBounds.length; i++) {
         const b = watchBounds[i]
         if (y + 240 >= b.top && y + 80 <= b.bottom) {
@@ -198,142 +205,74 @@ export default function Navigation() {
     window.addEventListener('resize', measureSections)
 
     // Remeasure after initial layout settlements
-    const layoutTimer = setTimeout(measureSections, 250)
+    const observer = new ResizeObserver(() => {
+      measureSections()
+      scheduleScroll()
+    })
+    const main = document.querySelector('main')
+    if (main) observer.observe(main)
     onScroll()
+    const settleRaf = requestAnimationFrame(() => {
+      measureSections()
+      onScroll()
+    })
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
+      cancelAnimationFrame(settleRaf)
       window.removeEventListener('scroll', scheduleScroll)
       window.removeEventListener('resize', measureSections)
-      clearTimeout(layoutTimer)
+      observer.disconnect()
     }
-  }, [pathname, menuOpen])
+  }, [pathname])
 
-  // Prevent background scroll when mobile drawer is open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden'
-      window.__lenis?.stop()
-    } else {
-      document.body.style.overflow = ''
-      window.__lenis?.start()
+    const desktop = matchMedia('(min-width: 1024px)')
+    const onResize = () => { if (desktop.matches) closeMenu() }
+    desktop.addEventListener('change', onResize)
+    return () => desktop.removeEventListener('change', onResize)
+  }, [closeMenu])
+
+  const isContactPage = pathname === '/contact' || pathname === '/connect'
+  const drawer = !isContactPage && contactConfig.presentation === 'drawer'
+  useEffect(() => {
+    if (pathname !== '/') return
+    const contactHash = () => {
+      if (location.hash !== '#contact') return
+      if (drawer) setContactOpen(true)
+      else location.replace('/contact')
     }
-  }, [menuOpen])
-
-  const toggleMenu = () => setMenuOpen((prev) => !prev)
-  const closeMenu = () => {
-    setMenuOpen(false)
-    document.body.style.overflow = ''
-    window.__lenis?.start()
-  }
-
-  // In-page section targets for single-page smooth scroll fallback
-  const sectionMap = {
-    '/': 'home',
-    '/#home': 'home',
-    '/#about': 'about',
-    '/#about-us': 'about',
-    '/about': 'about',
-    '/#our-work': 'recent-experiences',
-    '/#work': 'recent-experiences',
-    '/#recent-experiences': 'recent-experiences',
-    '/#services': 'services',
-    '/#capabilities': 'services',
-    '/services': 'services',
-    '/#team': 'leadership',
-    '/#leadership': 'leadership',
-    '/team': 'leadership',
-    '/#contact': 'contact',
-    '/contact': 'contact',
-  }
+    contactHash()
+    window.addEventListener('hashchange', contactHash)
+    return () => window.removeEventListener('hashchange', contactHash)
+  }, [pathname, drawer])
 
   const handleNavClick = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     closeMenu()
-
-    // Smooth scroll if matching target section is available on current page
-    if (pathname === '/') {
-      if (href === '/' || href === '/#home') {
-        e.preventDefault()
-        if (window.__lenis) {
-          window.__lenis.scrollTo(0, { duration: 1, force: true })
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }
-        return
-      }
-
-      const targetId = sectionMap[href] || (href.includes('#') ? href.split('#')[1] : null)
-      if (targetId) {
-        const directEl = document.getElementById(targetId)
-        const footerEl = !directEl && targetId === 'contact' ? document.getElementById('footer') : null
-        const el = directEl || footerEl
-        if (el) {
-          e.preventDefault()
-          const isFixedFooter = footerEl && footerEl.classList.contains('footer--reveal')
-          const scrollTarget = isFixedFooter ? document.documentElement.scrollHeight : el
-          if (window.__lenis) {
-            window.__lenis.scrollTo(scrollTarget, {
-              duration: 1.2,
-              offset: isFixedFooter ? 0 : -20,
-              force: true,
-            })
-          } else if (isFixedFooter) {
-            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })
-          } else {
-            el.scrollIntoView({ behavior: 'smooth' })
-          }
-          return
-        }
-      }
-    } else {
-      // If navigating from another page (e.g. /contact), push link with hash to go home
-      if (href.startsWith('/#') || href === '/') {
-        e.preventDefault()
-        router.push(href)
-        return
-      }
-    }
-
-    // Default route navigation
-    if (pathname === href) {
+    if (href === '/contact' && drawer) {
       e.preventDefault()
-      if (window.__lenis) {
-        window.__lenis.scrollTo(0, { duration: 1 })
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      }
-    } else {
-      e.preventDefault()
-      router.push(href)
-      if (window.__lenis) {
-        window.__lenis.scrollTo(0, { immediate: true })
-      } else {
-        window.scrollTo(0, 0)
-      }
+      setContactOpen(true)
+      return
     }
+    if (pathname !== '/') return
+    const target = document.getElementById(href === '/' ? 'home' : href.slice(2))
+    if (!target) return
+    e.preventDefault()
+    if (location.pathname + location.hash !== href) history.pushState(null, '', href)
+    requestAnimationFrame(() => {
+      if (window.__lenis) {
+        window.__lenis.scrollTo(href === '/' ? 0 : target, { duration: 0.65, force: true })
+      } else if (href === '/') window.scrollTo(0, 0)
+      else target.scrollIntoView()
+    })
   }
 
-  // Primary Navigation Links matching Reference Design:
-  // Home | About Us | Our Work | Services | Team | Contact
-  const links = [
-    { href: '/', label: 'Home' },
-    { href: '/#about', label: 'About Us' },
-    { href: '/#our-work', label: 'Our Work' },
-    { href: '/#services', label: 'Services' },
-    { href: '/#team', label: 'Team' },
-    { href: '/#contact', label: 'Contact' },
-  ]
-
-  const isLinkActive = (href) => {
-    if (pathname !== '/') {
-      return pathname === href
-    }
-    if (href === '/' || href === '/#home') return activeSection === 'home'
-    if (href === '/#about') return activeSection === 'about'
-    if (href === '/#our-work' || href === '/#recent-experiences') return activeSection === 'our-work'
-    if (href === '/#services' || href === '/#capabilities') return activeSection === 'services'
-    if (href === '/#team' || href === '/#leadership') return activeSection === 'team'
-    if (href === '/#contact' || href === '/contact') return activeSection === 'contact'
+  const isLinkActive = (link) => {
+    if (pathname === '/') return activeSection === link.id
+    if (isContactPage) return link.href === '/contact'
+    if (pathname.startsWith('/categories/')) return link.id === 'recent-experiences'
+    if (pathname.startsWith('/case-studies/')) return link.id === 'services'
     return false
   }
 
@@ -349,8 +288,10 @@ export default function Navigation() {
             {links.map((l) => (
               <Link
                 key={l.href}
+                aria-current={isLinkActive(l) ? "location" : undefined}
                 href={l.href}
-                className={`nav__link ${isLinkActive(l.href) ? 'nav__link--active' : ''}`}
+                prefetch={false}
+                className={`nav__link ${isLinkActive(l) ? 'nav__link--active' : ''}`}
                 onClick={(e) => handleNavClick(e, l.href)}
               >
                 {l.label}
@@ -384,7 +325,7 @@ export default function Navigation() {
             {/* Social Icons (LinkedIn & Instagram) */}
             <div className="nav__socials">
               <a
-                href="https://www.linkedin.com/company/rock-castle-entertainment-pvt-ltd"
+                href={social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav__social-link"
@@ -402,7 +343,7 @@ export default function Navigation() {
               </a>
 
               <a
-                href="https://www.instagram.com/rockcastle.experiences"
+                href={social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="nav__social-link"
@@ -429,7 +370,8 @@ export default function Navigation() {
             {/* Mobile Hamburger Toggle */}
             <button
               className={`nav__toggle ${menuOpen ? 'nav__toggle--active' : ''}`}
-              onClick={toggleMenu}
+              onClick={() => setMenuOpen(open => !open)}
+              aria-controls="mobile-menu"
               aria-label="Toggle Navigation Menu"
               aria-expanded={menuOpen}
             >
@@ -442,18 +384,18 @@ export default function Navigation() {
       </header>
 
       {/* Mobile Full-Screen Menu Drawer */}
-      <div className={`menu ${menuOpen ? 'menu--open' : ''}`} aria-hidden={!menuOpen}>
+      <div id="mobile-menu" ref={menu} data-lenis-prevent inert={!menuOpen} className={`menu ${menuOpen ? 'menu--open' : ''}`} aria-hidden={!menuOpen}>
         <div className="menu__header">
           <span className="menu__tag">[ NAVIGATION ]</span>
           <span className="menu__location">GURUGRAM // NEW DELHI // GLOBAL</span>
         </div>
 
-        <nav className="menu__nav">
+        <nav className="menu__nav" aria-label="Mobile navigation">
           {links.map((l, i) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`menu__link ${isLinkActive(l.href) ? 'menu__link--active' : ''}`}
+              className={`menu__link ${isLinkActive(l) ? 'menu__link--active' : ''}`}
               onClick={(e) => handleNavClick(e, l.href)}
               style={{ transitionDelay: menuOpen ? `${0.06 + i * 0.04}s` : '0s' }}
             >
@@ -466,7 +408,7 @@ export default function Navigation() {
         <div className="menu__footer">
           <div className="menu__socials">
             <a
-              href="https://www.linkedin.com/company/rock-castle-entertainment-pvt-ltd"
+              href={social.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="menu__social-link"
@@ -474,7 +416,7 @@ export default function Navigation() {
               LinkedIn ↗
             </a>
             <a
-              href="https://www.instagram.com/rockcastle.experiences"
+              href={social.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="menu__social-link"
@@ -483,17 +425,10 @@ export default function Navigation() {
             </a>
           </div>
 
-          <Link
-            href="/contact"
-            className="menu__cta"
-            onClick={(e) => handleNavClick(e, '/contact')}
-          >
-            <span>CONNECT</span>
-            <span>+</span>
-          </Link>
           <span className="menu__accent">Architects of Unforgettable Spaces</span>
         </div>
       </div>
+      {drawer && <ContactDrawer open={contactOpen} onClose={closeContact} />}
     </>
   )
 }

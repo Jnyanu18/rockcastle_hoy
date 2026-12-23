@@ -28,12 +28,12 @@ function checkIsDarkBackground(el: Element | null): boolean {
   // 1. Direct section container check for maximum performance
   // Footer and light sections have white/light backgrounds -> square is blue (#151515)
   const lightSection = el.closest(
-    "#footer, .footer, footer, #recent-experiences, .recent-experiences, #stats, .stats, #process, .process, #leadership, .leadership, #clients, .clients"
+    "#recent-experiences, .recent-experiences, #stats, .stats, #process, .process, #leadership, .leadership, #clients, .clients, .study-band--peach, .study-band--grey, .study-band--white"
   );
   if (lightSection) return false;
 
   const darkSection = el.closest(
-    "#home, #about, #services, .servicesBlock, #contact, .contact"
+    "#home, #about, #services, .servicesBlock, #contact, .contact, .study-hero-banner, #footer, .footer, footer"
   );
   if (darkSection) return true;
 
@@ -61,7 +61,7 @@ function checkIsDarkBackground(el: Element | null): boolean {
  * ViewCursor:
  * - On blue/dark bg: white square (#dcdcdc).
  * - On white/light bg: blue square (#151515).
- * - On hero section: white circle center (#dcdcdc).
+ * - The hero play button supplies its own cursor.
  * - On media hover: smoothly expands into 80px white circle (#dcdcdc) with blue text (#151515).
  * - Real-time scroll awareness: automatically transitions even when scrolling without moving the mouse.
  */
@@ -107,18 +107,19 @@ export default function ViewCursor({
       scale: 0.4,
     });
 
-    // Fluid physics lerping that stays right with the cursor
-    const xTo = gsap.quickTo(cursor, "x", { duration: 0.22, ease: "power3.out" });
-    const yTo = gsap.quickTo(cursor, "y", { duration: 0.22, ease: "power3.out" });
+    // Snappy tracking that stays locked to pointer movement
+    const xTo = gsap.quickTo(cursor, "x", { duration: 0.08, ease: "power3.out" });
+    const yTo = gsap.quickTo(cursor, "y", { duration: 0.08, ease: "power3.out" });
 
     let isVisible = false;
     let lastX = -1;
     let lastY = -1;
-    let prevScrollY = window.scrollY;
+    let lastTarget: Element | null = null;
+    let evalRaf = 0;
 
     const CIRCLE_HOVER_SELECTOR = '[data-cursor="circle"]';
 
-    type Mode = "hero" | "circle" | "view" | "square-white" | "square-blue";
+    type Mode = "circle" | "view" | "square-white" | "square-blue";
     let currentMode: Mode = "square-white";
 
     const setMode = (mode: Mode) => {
@@ -141,28 +142,8 @@ export default function ViewCursor({
           backgroundColor: "#ffffff",
           borderColor: "rgba(234, 119, 0, 0.45)",
           boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(234, 119, 0, 0.25)",
-          duration: 0.3,
+          duration: 0.2,
           ease: "back.out(1.7)",
-          overwrite: "auto",
-        });
-      } else if (mode === "hero") {
-        // Hero section: smooth white circle center
-        gsap.to(label, {
-          opacity: 0,
-          scale: 0.4,
-          duration: 0.16,
-          ease: "power2.in",
-          overwrite: "auto",
-        });
-        gsap.to(badge, {
-          width: 16,
-          height: 16,
-          borderRadius: "50%",
-          backgroundColor: "#dcdcdc",
-          borderColor: "transparent",
-          boxShadow: "none",
-          duration: 0.28,
-          ease: "power2.out",
           overwrite: "auto",
         });
       } else if (mode === "view") {
@@ -174,15 +155,15 @@ export default function ViewCursor({
           backgroundColor: "#dcdcdc",
           borderColor: "rgba(21, 21, 21, 0.12)",
           boxShadow: "0 12px 30px rgba(0, 0, 0, 0.32)",
-          duration: 0.36,
+          duration: 0.22,
           ease: "back.out(1.7)",
           overwrite: "auto",
         });
         gsap.to(label, {
           opacity: 1,
           scale: 1,
-          duration: 0.24,
-          delay: 0.05,
+          duration: 0.18,
+          delay: 0.02,
           ease: "power2.out",
           overwrite: "auto",
         });
@@ -191,7 +172,7 @@ export default function ViewCursor({
         gsap.to(label, {
           opacity: 0,
           scale: 0.4,
-          duration: 0.16,
+          duration: 0.12,
           ease: "power2.in",
           overwrite: "auto",
         });
@@ -202,7 +183,7 @@ export default function ViewCursor({
           backgroundColor: "#151515",
           borderColor: "transparent",
           boxShadow: "0 2px 8px rgba(21, 21, 21, 0.3)",
-          duration: 0.28,
+          duration: 0.18,
           ease: "power3.out",
           overwrite: "auto",
         });
@@ -211,7 +192,7 @@ export default function ViewCursor({
         gsap.to(label, {
           opacity: 0,
           scale: 0.4,
-          duration: 0.16,
+          duration: 0.12,
           ease: "power2.in",
           overwrite: "auto",
         });
@@ -222,7 +203,7 @@ export default function ViewCursor({
           backgroundColor: "#dcdcdc",
           borderColor: "transparent",
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.45)",
-          duration: 0.28,
+          duration: 0.18,
           ease: "power3.out",
           overwrite: "auto",
         });
@@ -230,12 +211,16 @@ export default function ViewCursor({
     };
 
     const updateForElement = (el: Element | null) => {
-      if (!el) return;
+      if (!el) return
+
+      const onHiddenZone = Boolean(
+        el.closest(".hero-trigger, input, textarea, select, .contact-chip, .brief-submit-btn, .contact-copy-chip, .footer__contact-cta")
+      );
+      cursor.style.visibility = onHiddenZone ? "hidden" : "visible";
+      if (onHiddenZone) return;
 
       if (el.closest(CIRCLE_HOVER_SELECTOR)) {
         setMode("circle");
-      } else if (el.closest("#home")) {
-        setMode("hero");
       } else if (el.closest(selector)) {
         setMode("view");
       } else {
@@ -261,27 +246,30 @@ export default function ViewCursor({
         });
       }
 
-      updateForElement(e.target as Element | null);
+      const target = e.target as Element | null;
+      if (target !== lastTarget) {
+        lastTarget = target;
+        updateForElement(target);
+      }
     };
 
-    // Immediate check whenever scroll occurs without mouse moving
+    // Re-evaluate cursor target at most once per animation frame during scroll
     const evaluateUnderCursor = () => {
+      evalRaf = 0;
+      lastTarget = null;
       if (lastX < 0 || lastY < 0) return;
       const el = document.elementFromPoint(lastX, lastY);
       if (el) {
+        lastTarget = el;
         updateForElement(el);
       }
     };
 
-    // Ticker frame listener: guarantees transition on EVERY frame of smooth-scrolling or trackpad
-    const tick = () => {
-      const curScrollY = window.scrollY;
-      if (curScrollY !== prevScrollY) {
-        prevScrollY = curScrollY;
-        evaluateUnderCursor();
+    const scheduleEvaluate = () => {
+      if (!evalRaf) {
+        evalRaf = requestAnimationFrame(evaluateUnderCursor);
       }
     };
-    gsap.ticker.add(tick);
 
     const handleMouseLeave = () => {
       lastX = -1;
@@ -327,18 +315,17 @@ export default function ViewCursor({
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    window.addEventListener("scroll", evaluateUnderCursor, { passive: true });
-    window.addEventListener("wheel", evaluateUnderCursor, { passive: true });
+    window.addEventListener("scroll", scheduleEvaluate, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
 
     return () => {
-      gsap.ticker.remove(tick);
+      if (evalRaf) cancelAnimationFrame(evalRaf);
+      gsap.killTweensOf([cursor, badge, label]);
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("scroll", evaluateUnderCursor);
-      window.removeEventListener("wheel", evaluateUnderCursor);
+      window.removeEventListener("scroll", scheduleEvaluate);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
       window.removeEventListener("mousedown", handleMouseDown);
@@ -351,11 +338,11 @@ export default function ViewCursor({
       ref={cursorRef}
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[99999] hidden select-none md:block"
-      style={{ willChange: "transform, opacity" }}
+      style={{ opacity: 0, willChange: "transform, opacity" }}
     >
       <div
         ref={badgeRef}
-        className="flex items-center justify-center overflow-hidden border backdrop-blur-sm"
+        className="flex items-center justify-center overflow-hidden border"
         style={{
           width: 12,
           height: 12,

@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CaseStudy } from "@/data/portfolio";
+import { useSiteData } from "@/components/SiteDataProvider";
+import PortfolioImage from "@/components/PortfolioImage";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -18,10 +21,8 @@ type DeckItem = {
   desc: string;
   buttonText?: string;
   link?: string;
-  images?: string[];
+  studies?: CaseStudy[];
 };
-
-const isVideoSrc = (src: string) => /\.(mp4|webm|ogg)$/i.test(src);
 
 // Behind every experience section with scrollable images & videos
 const DEFAULT_ITEMS: DeckItem[] = [
@@ -30,30 +31,20 @@ const DEFAULT_ITEMS: DeckItem[] = [
     line1: "Behind every experience,",
     line2: "there’s a story.",
     desc: "From the first spark of an idea to the final moment, explore the thinking, creativity and craftsmanship behind some of our most memorable brand experiences.",
-    images: [
-      "/rx/service-07-1.jpg",
-      "/rx/service-06-1.jpg",
-      "/rx/service-07-3.jpg",
-      "/rx/service-07-2.jpg",
-      "/rx/video1.mp4",
-      "/rx/cover-1.jpg",
-      "/rx/cover-2.jpg",
-      "/rx/service-07-4.jpg",
-      "/rx/cover-3.jpg",
-      "/rockcastle.mp4",
-      "/rx/cover-4.jpg",
-    ],
+    studies: [],
   },
 ];
 
-function MediaRail({ media, title }: { media: string[]; title: string }) {
+function MediaRail({ media }: { media: CaseStudy[] }) {
+  const dragged = useRef(false);
   const railRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const scrollStartRef = useRef(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
-  const [progress, setProgress] = useState(0);
+  const [position, setPosition] = useState(0);
+  const [dotCount, setDotCount] = useState(1);
 
   const updateScrollState = useCallback(() => {
     const el = railRef.current;
@@ -61,7 +52,10 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
     const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
     setCanPrev(el.scrollLeft > 6);
     setCanNext(el.scrollLeft < maxScroll - 6);
-    setProgress(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 0);
+    const step = (el.firstElementChild?.getBoundingClientRect().width || 0) + parseFloat(getComputedStyle(el).columnGap);
+    const count = step ? Math.round(maxScroll / step) + 1 : 1;
+    setDotCount(count);
+    setPosition(maxScroll ? Math.round(el.scrollLeft / maxScroll * (count - 1)) : 0);
   }, []);
 
   useEffect(() => {
@@ -75,12 +69,13 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
     if (!el) return;
     const card = el.querySelector<HTMLElement>(".imageWrapper");
     const gap = parseFloat(getComputedStyle(el).columnGap || getComputedStyle(el).gap || "24");
-    const step = card ? (card.getBoundingClientRect().width + gap) * 2 : el.clientWidth * 0.65;
-    el.scrollBy({ left: dir * step, behavior: "smooth" });
+    const step = card ? (card.getBoundingClientRect().width + gap) : el.clientWidth * 0.65;
+    el.scrollBy({ left: dir * step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragged.current = false;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     const el = railRef.current;
     if (!el) return;
     isDraggingRef.current = true;
@@ -92,6 +87,7 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingRef.current || !railRef.current) return;
     const dx = e.clientX - startXRef.current;
+    if (Math.abs(dx) > 6) dragged.current = true;
     railRef.current.scrollLeft = scrollStartRef.current - dx;
   };
 
@@ -101,15 +97,12 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
     railRef.current?.classList.remove("is-dragging");
   };
 
-  const dotCount = Math.max(2, media.length - 3);
-  const activeFloat = progress * (dotCount - 1);
-
   const scrollToDot = (idx: number) => {
     const el = railRef.current;
     if (!el) return;
     const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
     const target = dotCount > 1 ? (idx / (dotCount - 1)) * maxScroll : 0;
-    el.scrollTo({ left: target, behavior: "smooth" });
+    el.scrollTo({ left: target, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   return (
@@ -124,34 +117,19 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
         onPointerCancel={stopDragging}
         onPointerLeave={stopDragging}
       >
-        {media.map((src, j) => {
-          const isVideo = isVideoSrc(src);
-          return (
-            <div className="imageWrapper" key={`${src}-${j}`} data-cursor="view">
-              {isVideo ? (
-                <video
-                  src={src}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  draggable={false}
-                />
-              ) : (
-                <img
-                  src={src}
-                  alt={`${title} — visual ${j + 1}`}
-                  loading="lazy"
-                  draggable={false}
-                />
-              )}
-            </div>
-          );
-        })}
+        {media.map((study) => (
+          <Link className="imageWrapper" key={study.slug} data-cursor="view"
+            href={`/case-studies/${study.slug}`}
+            onClick={e => { if (e.detail && dragged.current) e.preventDefault(); }}
+            draggable={false}>
+            <PortfolioImage image={study.heroImage} sizes="(max-width: 767px) 76vw, 30vw" eager />
+            <span className="study-name">{study.brand}<span aria-hidden>↗</span></span>
+            <span className="sr-only">{study.title}</span>
+          </Link>
+        ))}
       </div>
 
-      {media.length > 4 && (
+      {dotCount > 1 && (
         <div className="ss-slider-controls" aria-label="Slide gallery controls">
           <button
             type="button"
@@ -162,17 +140,16 @@ function MediaRail({ media, title }: { media: string[]; title: string }) {
           >
             ←
           </button>
-          <div className="ss-slider-dots" role="tablist" aria-label="Gallery scroll position">
+          <div className="ss-slider-dots" role="group" aria-label="Gallery scroll position">
             {Array.from({ length: dotCount }).map((_, idx) => {
-              const dist = Math.abs(activeFloat - idx);
+              const dist = Math.abs(position - idx);
               const weight = Math.max(0, 1 - dist);
               const isCurrent = dist < 0.5;
               return (
                 <button
                   key={idx}
                   type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
+                  aria-pressed={isCurrent}
                   aria-label={`Go to slide position ${idx + 1}`}
                   className={`ss-slider-dot${isCurrent ? " is-active" : ""}`}
                   onClick={() => scrollToDot(idx)}
@@ -211,11 +188,12 @@ type Props = {
  * be triggered by hovering or clicking.
  */
 export default function ScrollingServices({ items, id = "capabilities" }: Props) {
+  const { caseStudies, storyIntro } = useSiteData();
   const sectionRef = useRef<HTMLElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<HTMLDivElement>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
-  const data = items || DEFAULT_ITEMS;
+  const data = items || [{ ...DEFAULT_ITEMS[0], ...storyIntro, studies: caseStudies }];
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -401,6 +379,7 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
     document.fonts?.ready.then(handleResize).catch(() => {});
 
     return () => {
+      imgs.forEach(img => img.removeEventListener("load", onImgLoad));
       ro?.disconnect();
       window.removeEventListener("resize", handleResize);
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -414,6 +393,7 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
     <section
       className={`servicesBlock bg-[#fff1e7] ${isSingle ? "servicesBlock--single" : ""}`}
       id={id}
+      aria-label="Case Studies"
       ref={sectionRef}
       style={{ backgroundColor: "#fff1e7" }}
     >
@@ -433,18 +413,17 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
                   >
                     <div className="innerContainer">
                       <div className="innerItem">
-                        {item.art && <BookPlaneDrawing className="ss__art is-in" />}
                         <div className="normalTitle">
                           <div className="normalTitleLine normalTitleLine--1">
                             {item.index && (
                               <span className="numIndex">
-                                <SlideUpText split="characters" inView once stagger={0.02}>
+                                <SlideUpText split="characters" inView once stagger={0.012} threshold={0.04}>
                                   {`[ ${item.index} ]`}
                                 </SlideUpText>
                               </span>
                             )}
                             <span className="titleText titleText--1">
-                              <SlideUpText split="words" inView once stagger={0.025}>
+                              <SlideUpText split="words" inView once stagger={0.015} threshold={0.04}>
                                 {line1}
                               </SlideUpText>
                             </span>
@@ -453,7 +432,7 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
                           {line2 && (
                             <div className="normalTitleLine normalTitleLine--2">
                               <span className="titleText titleText--2">
-                                <SlideUpText split="words" inView once stagger={0.025} delay={0.06}>
+                                <SlideUpText split="words" inView once stagger={0.015} delay={0.02} threshold={0.04}>
                                   {line2}
                                 </SlideUpText>
                               </span>
@@ -484,10 +463,11 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
 
                         <div className="itemText">
                           <p>
-                            <SlideUpText split="words" inView once stagger={0.015} delay={0.1}>
+                            <SlideUpText split="words" inView once stagger={0.008} delay={0.02} threshold={0.04}>
                               {item.desc}
                             </SlideUpText>
                           </p>
+                          {item.art && <BookPlaneDrawing className="ss__art is-in" />}
                           {item.buttonText && item.link && (
                             <div className="buttonRow">
                               <Link href={item.link} data-magnetic className="ss__cta-btn">
@@ -498,8 +478,8 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
                           )}
                         </div>
 
-                        {item.images && item.images.length > 0 && (
-                          <MediaRail media={item.images} title={line1} />
+                        {item.studies && item.studies.length > 0 && (
+                          <MediaRail media={item.studies} />
                         )}
                       </div>
                     </div>

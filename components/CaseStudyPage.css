@@ -1,0 +1,553 @@
+/* ==========================================================================
+   Case Study Detail Page — Figma Reference Editorial Layout
+   Compact centered editorial frame (~1120px) inside full-bleed bands:
+   Hero -> The Brief (peach) -> Creative Concept (grey) ->
+   Project Highlights (peach) -> Behind the Experience + 4 strips (white) ->
+   The Outcome & More Case Studies (peach)
+   ========================================================================== */
+
+.study-page {
+  --study-peach: #fff1e7;
+  --study-grey: #dcdcdc;
+  --study-white: #ffffff;
+  --study-ink: #151515;
+  --study-mute: #645d58;
+  --study-orange: #ee7d2e;
+  --study-label-col: clamp(160px, 20vw, 290px);
+  --study-col-gap: clamp(24px, 3.5vw, 52px);
+  color: var(--study-ink);
+  background: var(--study-peach);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.study-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-inline: clamp(24px, 3.8vw, 64px);
+}
+
+/* ---------- Band 1: Full-Bleed Dark Hero Banner ---------- */
+.study-hero-banner {
+  position: relative;
+  width: 100%;
+  min-height: clamp(360px, 37vw, 530px);
+  background: #0a0e15;
+  color: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.study-hero-banner__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.study-hero-banner__media::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background: linear-gradient(rgba(10, 14, 21, 0.45), rgba(10, 14, 21, 0.45)),
+    var(--study-hero-image) center / cover no-repeat;
+  filter: blur(22px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.study-hero-banner__media--portrait::before {
+  opacity: 1;
+}
+
+.study-hero-banner__media img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.study-hero-banner__media--portrait img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.study-hero-banner__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 21, 0.62) 0%,
+    rgba(10, 14, 21, 0.34) 48%,
+    rgba(10, 14, 21, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+.study-hero-banner__inner {
+  position: relative;
+  z-index: 6;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(104px, 10vw, 148px);
+  padding-bottom: clamp(20px, 2.4vw, 32px);
+}
+
+.study-hero-banner h1 {
+  margin: auto 0;
+  padding: 18px 0;
+  max-width: 18ch;
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.study-hero-banner h1 em {
+  display: block;
+  font-style: italic;
+  font-weight: 600;
+  margin-top: 0.06em;
+}
+
+.study-hero-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.study-hero-banner__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.study-hero-banner__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.study-hero-banner__back span {
+  color: var(--study-orange);
+  font-size: 16px;
+  transition: transform 0.25s ease;
+}
+
+.study-hero-banner__back:hover {
+  color: var(--study-orange);
+}
+
+.study-hero-banner__back:hover span {
+  transform: translateX(-3px);
+}
+
+.study-hero-banner__scroll {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--study-orange);
+}
+
+/* ---------- Shared Alternating Section Bands ---------- */
+.study-band {
+  position: relative;
+  width: 100%;
+  padding: clamp(46px, 5.2vw, 76px) 0;
+  overflow: hidden;
+}
+
+.study-band .study-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.study-band--peach {
+  background: var(--study-peach);
+}
+
+.study-band--grey {
+  background: var(--study-grey);
+  padding: clamp(38px, 4.4vw, 62px) 0;
+}
+
+.study-band--white {
+  background: var(--study-white);
+  padding: clamp(50px, 5.5vw, 82px) 0;
+}
+
+.study-band--peach + .study-band--peach {
+  border-top: 1px solid rgba(21, 21, 21, 0.08);
+}
+
+.study-eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--study-ink);
+}
+
+.study-eyebrow i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 3px;
+  vertical-align: super;
+  background: var(--study-orange);
+  border-radius: 1px;
+}
+
+/* Two-column editorial grid matching Figma Brief / Behind / Outcome */
+.study-two-col {
+  display: grid;
+  grid-template-columns: var(--study-label-col) minmax(0, 760px);
+  gap: var(--study-col-gap);
+  align-items: start;
+}
+
+.study-two-col__eyebrow {
+  padding-top: 3px;
+}
+
+/* Band 3 offset alignment (eyebrow on top-left, content aligned to second column) */
+.study-offset-block {
+  margin-top: clamp(14px, 1.8vw, 22px);
+  margin-left: calc(var(--study-label-col) + var(--study-col-gap));
+  max-width: 760px;
+}
+
+.study-cap-heading {
+  margin: 0 0 10px;
+  font-size: clamp(19px, 1.75vw, 27px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--study-ink);
+  white-space: pre-line;
+}
+
+.study-editorial-heading {
+  margin: 0 0 10px;
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--study-ink);
+  white-space: pre-line;
+}
+
+.study-lead-sub {
+  margin: 0 0 6px;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--study-ink);
+}
+
+.study-body-copy {
+  margin: 0;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 400;
+  line-height: 1.52;
+  color: #2c2825;
+  max-width: 62ch;
+}
+
+/* ---------- Band 4: The Project Highlights (3-column rounded grid) ---------- */
+.study-highlights-head {
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+}
+
+.study-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.2vw, 28px) clamp(14px, 1.8vw, 22px);
+}
+
+.study-highlight-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.study-highlight-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 1 / 1.02;
+  background: #ead9ca;
+}
+
+.study-highlight-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+
+.study-highlight-card:hover .study-highlight-card__media img {
+  transform: scale(1.03);
+}
+
+.study-highlight-card__caption {
+  margin: 10px 0 0;
+  font-size: clamp(12.5px, 1vw, 14.5px);
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--study-ink);
+}
+
+.study-highlight-card__tags {
+  margin: 3px 0 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--study-mute);
+}
+
+/* ---------- Band 5: Behind the Experience + Crafting / Production / On-Ground / Challenge ---------- */
+.study-subband {
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+
+.study-subband:first-child {
+  margin-top: 0;
+}
+
+.study-subband__desc {
+  margin: 6px 0 14px;
+  max-width: 66ch;
+  font-size: clamp(13px, 1.05vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--study-ink);
+}
+
+.study-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 18px);
+}
+
+.study-strip-grid figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 16 / 10;
+  background: #ece7e2;
+}
+
+.study-strip-grid figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.study-film-block {
+  margin-top: clamp(36px, 4.2vw, 56px);
+  padding-top: clamp(28px, 3.2vw, 44px);
+  border-top: 1px solid rgba(21, 21, 21, 0.1);
+  display: grid;
+  grid-template-columns: var(--study-label-col) minmax(0, 1fr);
+  gap: var(--study-col-gap);
+  align-items: start;
+}
+
+.study-film-block h2 {
+  margin: 10px 0 0;
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.study-film-video {
+  display: block;
+  width: 100%;
+  max-height: 62svh;
+  background: #151515;
+  border-radius: 12px;
+}
+
+.study-film-video--portrait {
+  height: min(64svh, 640px);
+  object-fit: contain;
+}
+
+/* ---------- Band 6: The Outcome + More Case Studies ---------- */
+.study-outcome-heading {
+  margin: 0 0 8px;
+  font-size: clamp(19px, 1.85vw, 28px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--study-ink);
+  white-space: pre-line;
+}
+
+.study-outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.2vw, 32px);
+  margin-top: clamp(24px, 3vw, 36px);
+}
+
+.study-outcome-item h3 {
+  margin: 0 0 6px;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--study-ink);
+}
+
+.study-outcome-item p {
+  margin: 0;
+  font-size: clamp(11.5px, 0.9vw, 13px);
+  line-height: 1.48;
+  color: #3a3430;
+}
+
+.study-more {
+  margin-top: clamp(48px, 5.5vw, 76px);
+}
+
+.study-more--standalone {
+  margin-top: 0;
+}
+
+.study-more-head {
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.study-more-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 20px);
+  align-items: start;
+}
+
+.study-more-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--study-ink);
+}
+
+.study-more-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 1 / 1.05;
+  background: #ead9ca;
+}
+
+.study-more-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+
+.study-more-card:hover .study-more-card__media img,
+.study-more-card:focus-visible .study-more-card__media img {
+  transform: scale(1.04);
+}
+
+.study-more-card__title {
+  margin-top: 9px;
+  font-size: clamp(12.5px, 0.95vw, 14px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.study-more-card__brand {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--study-mute);
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 900px) {
+  .study-two-col,
+  .study-film-block {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .study-offset-block {
+    margin-left: 0;
+  }
+
+  .study-highlights-grid,
+  .study-strip-grid,
+  .study-outcome-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .study-wrap {
+    padding-inline: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .study-hero-banner {
+    min-height: 360px;
+  }
+
+  .study-highlights-grid,
+  .study-strip-grid,
+  .study-outcome-grid,
+  .study-more-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .study-hero-banner__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-highlight-card__media img,
+  .study-more-card__media img,
+  .study-hero-banner__back span {
+    transition: none;
+  }
+}

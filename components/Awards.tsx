@@ -1,27 +1,6 @@
 import "@/components/Awards.css";
+import type { SiteData } from "@/lib/site-data";
 
-const AWARDS_LIST = [
-  {
-    year: "2025",
-    title: "Gold - Brand Experience of the Year",
-  },
-  {
-    year: "2025",
-    title: "Gold - Best Music Festival",
-  },
-  {
-    year: "2025",
-    title: "Silver - Best Use of Storytelling",
-  },
-  {
-    year: "2025",
-    title: "Bronze - Best PR/ Media Event of the Year",
-  },
-  {
-    year: "2025",
-    title: "Bronze - Enhancing Brand Experience Through Space Design",
-  },
-];
 
 function RedCarpetAwardLogo() {
   return (
@@ -125,7 +104,8 @@ function RedCarpetAwardLogo() {
   );
 }
 
-export default function Awards() {
+export default function Awards({ awards: AWARDS_LIST }: { awards: SiteData["awards"] }) {
+  if (!AWARDS_LIST.length) return null;
   /* Four copies so the two halves are identical and wide enough for seamless -50% loop */
   const track = [...AWARDS_LIST, ...AWARDS_LIST, ...AWARDS_LIST, ...AWARDS_LIST];
 

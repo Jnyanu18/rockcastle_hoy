@@ -108,16 +108,13 @@
   z-index: 13;
 }
 
-/* Line-art book + paper plane, top right of the "Behind every experience" card */
-.servicesBlock .innerItem {
-  position: relative;
-}
-
+/* Keep the drawing beside the copy and clear of the heading and rail. */
 .servicesBlock .ss__art {
   position: absolute;
-  top: 0;
-  right: clamp(0px, 3vw, 60px);
-  width: clamp(230px, 28vw, 480px);
+  top: 50%;
+  left: calc(100% + 2.5vw);
+  transform: translateY(-50%);
+  width: min(15vw, 194px);
   color: #b5aaa2;
   pointer-events: none;
 }
@@ -244,6 +241,7 @@
 
 /* ---- Centered Description ---- */
 .servicesBlock .itemText {
+  position: relative;
   max-width: clamp(480px, 38vw, 620px);
   margin: clamp(14px, 1.8vh, 20px) auto clamp(18px, 2.4vh, 28px);
   text-align: center;
@@ -342,7 +340,7 @@
 }
 
 .servicesBlock .imageWrapper {
-  flex: 0 0 calc((100% - 3 * var(--ss-gap)) / 4);
+  flex: 0 0 calc((100% - 2 * var(--ss-gap)) / 3);
   scroll-snap-align: start;
   aspect-ratio: 1;
   width: 100%;
@@ -364,9 +362,24 @@
   transition: transform 0.6s var(--ease-out-expo);
 }
 
-.servicesBlock .imageWrapper:hover img,
-.servicesBlock .imageWrapper:hover video {
-  transform: scale(1.06);
+.study-name {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(16px, 1.4vw, 24px);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  padding: .75em 1em;
+  color: var(--black);
+  background: var(--white);
+  transition: transform .45s var(--ease-out-expo);
+}
+.servicesBlock .imageWrapper:focus-visible { outline: 4px solid var(--rc-orange); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .imageWrapper:not(:hover,:focus-visible) .study-name { transform: translateY(101%); }
+  .servicesBlock .imageWrapper:is(:hover,:focus-visible) img { transform: scale(1.045); }
 }
 
 .servicesBlock .ss-slider-controls {
@@ -419,8 +432,8 @@
 }
 
 .servicesBlock .ss-slider-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid rgba(21, 21, 21, 0.22);
   background: transparent;
@@ -472,9 +485,7 @@
   }
 
   .servicesBlock .ss__art {
-    width: clamp(150px, 19vw, 210px);
-    top: -16px;
-    right: 0;
+    width: calc(41vw - 220px);
   }
 }
 
@@ -496,11 +507,11 @@
   }
 
   .servicesBlock .ss__art {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: clamp(130px, 40vw, 175px);
-    margin: 0 auto 8px auto;
+    position: static;
+    transform: none;
+    display: block;
+    width: clamp(135px, 42vw, 184px);
+    margin: 10px auto 0;
   }
 
   .servicesBlock .normalTitle .titleText {
@@ -539,7 +550,7 @@
   }
 
   .servicesBlock .imageWrapper {
-    flex: 0 0 calc((100% - var(--ss-gap)) / 2);
+    flex: 0 0 80%;
   }
 }
 

@@ -1,265 +1,536 @@
 "use client";
 
-import { useState } from "react";
-import { footer, social } from "@/lib/content";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { useSiteData } from "@/components/SiteDataProvider";
+import Sparkle from "@/components/ui/Sparkle";
+import DotPattern from "@/components/ui/DotPattern";
+import {
+  fields,
+  preferredContactOptions,
+  referralOptions,
+  validate,
+} from "@/lib/enquiry";
+import "./BriefForm.css";
 
-// Three taps give a producer enough to start: what, how big, when.
-const TAP_ROWS = [
-  { key: "type", label: "What kind", options: ["Brand film", "Social campaign", "Photography", "3D animation", "Product launch", "Documentary"] },
-  { key: "scope", label: "Project size", options: ["Single asset", "Short campaign", "Ongoing retainer", "Full rebrand"] },
-  { key: "when", label: "When", options: ["Within 6 weeks", "This quarter", "Next quarter", "Not fixed yet"] },
-] as const;
-
-type TapKey = (typeof TAP_ROWS)[number]["key"];
-type Taps = Record<TapKey, string>;
-
-const briefLine = (taps: Taps) =>
-  taps.type && taps.scope && taps.when ? `${taps.type} · ${taps.scope} · ${taps.when}` : "";
-
-type Status = "idle" | "sending" | "success" | "error";
-
-/**
- * A second, practical way in: a three-tap brief picker that pre-fills the
- * message field, next to a short contact form. Sits on the light canvas to
- * give the run of dark sections above it room to breathe before the footer.
- */
-type Props = {
+type BriefFormProps = {
   className?: string;
+  compact?: boolean;
+  active?: boolean;
 };
 
-export default function BriefForm({ className }: Props = {}) {
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", message: "" });
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [taps, setTaps] = useState<Taps>({ type: "", scope: "", when: "" });
+export default function BriefForm({ className = "", compact = false, active = true }: BriefFormProps) {
+  const { footer, categories, contact, whatsappNumber, social } = useSiteData();
+  const cleanNumber = whatsappNumber.replace(/^\+/, "");
+  const whatsappUrl = /^[1-9]\d{7,14}$/.test(cleanNumber) ? `https://wa.me/${cleanNumber}` : null;
+  const id = useId();
+  const pending = useRef(false);
 
-  // Picking a chip keeps the brief line at the top of the message in sync,
-  // without touching anything the visitor has typed below it.
-  const pickTap = (key: TapKey, value: string) => {
-    const prevLine = briefLine(taps);
-    const next = { ...taps, [key]: taps[key] === value ? "" : value };
-    const nextLine = briefLine(next);
-    setTaps(next);
-    setForm((prev) => {
-      const body = prevLine && prev.message.startsWith(prevLine) ? prev.message.slice(prevLine.length).replace(/^\n+/, "") : prev.message;
-      return { ...prev, message: nextLine ? `${nextLine}\n\n${body}` : body };
-    });
-    if (status === "error") {
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "copied" | "unavailable" | "error">("idle");
+  const [referenceCode, setReferenceCode] = useState("");
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const [preferredContact, setPreferredContact] = useState<string>("Email");
+  const [messageCount, setMessageCount] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const controller = new AbortController();
+    fetch("/api/enquiries", { signal: controller.signal, cache: "no-store" })
+      .then(response => response.json())
+      .then(result => setAvailable(result.available === true))
+      .catch(() => { if (!controller.signal.aborted) setAvailable(false); });
+    return () => controller.abort();
+  }, [active]);
+
+  const [primaryPhone, email, secondaryPhone] = footer.contact.lines;
+  const Heading = compact ? "h2" : "h1";
+  const busy = status === "sending";
+
+  function clearError(fieldName: string) {
+    if (errors[fieldName]) setErrors(prev => ({ ...prev, [fieldName]: "" }));
+    if (status !== "idle") setStatus("idle");
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setEmailCopied(true);
+      setTimeout(() => setEmailCopied(false), 2200);
+    } catch {
+      // Clipboard denied — mailto link remains available
+    }
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current || available === null) return;
+    const form = event.currentTarget;
+    const rawEntries = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
+    if (!compact) {
+      rawEntries.preferredContact = preferredContact;
+    }
+
+    const { errors: nextErrors } = validate(rawEntries, { compact });
+    setErrors(nextErrors);
+    const first = Object.keys(nextErrors)[0];
+    if (first) {
       setStatus("idle");
-      setErrorMessage("");
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (status === "error") {
-      setStatus("idle");
-      setErrorMessage("");
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.firstName.trim()) {
-      setStatus("error");
-      setErrorMessage("Please enter your first name.");
-      return;
-    }
-    if (!form.email.trim() || !/^\S+@\S+\.\S+$/.test(form.email)) {
-      setStatus("error");
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-    if (!form.message.trim()) {
-      setStatus("error");
-      setErrorMessage("Please enter your message.");
+      const target = form.elements.namedItem(first) as HTMLElement | null;
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.focus();
       return;
     }
 
+    if (!available) {
+      const text = fields
+        .filter(({ name }) => rawEntries[name])
+        .map(({ name, label }) => `${label} — ${rawEntries[name]}`)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("copied");
+      } catch {
+        setStatus("unavailable");
+      }
+      return;
+    }
+
+    pending.current = true;
     setStatus("sending");
-    setTimeout(() => {
-      setStatus("success");
-      setForm({ firstName: "", lastName: "", email: "", message: "" });
-      setTaps({ type: "", scope: "", when: "" });
-      setTimeout(() => setStatus("idle"), 6000);
-    }, 1100);
-  };
+    setReferenceCode("");
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...rawEntries, _compact: compact }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.sent === true) {
+        form.reset();
+        setPreferredContact("Email");
+        setMessageCount(0);
+        setReferenceCode(typeof result.reference === "string" ? result.reference : "");
+        setStatus("sent");
+      } else if (response.status === 422 && result.errors) {
+        setErrors(result.errors);
+        setStatus("idle");
+      } else {
+        setStatus(response.status === 503 ? "unavailable" : "error");
+      }
+    } catch {
+      setStatus("error");
+    } finally {
+      pending.current = false;
+    }
+  }
+
+  if (compact) {
+    const compactFields = fields.filter(f => f.compact);
+    return (
+      <section className={`brief brief--compact ${className}`}>
+        <header>
+          <Heading id={`${id}-heading`}>{contact.label}</Heading>
+          <p>{contact.heading}</p>
+          <a href={`mailto:${email}`}>{email}</a>
+          <a href={`tel:${primaryPhone.replaceAll(" ", "")}`}>{primaryPhone}</a>
+          {whatsappUrl && <a target="_blank" rel="noopener noreferrer" href={whatsappUrl}>WhatsApp ↗</a>}
+        </header>
+        <form onSubmit={submit} noValidate aria-labelledby={`${id}-heading`} aria-busy={busy}>
+          {available === false && (
+            <p>Online submission is unavailable. Copy your enquiry below and send it to <a href={`mailto:${email}`}>{email}</a>.</p>
+          )}
+          <input name="website" autoComplete="off" tabIndex={-1} aria-hidden className="brief-trap" />
+          {compactFields.map(({ name, label, type, required, max, auto, placeholder }) => {
+            const fieldId = `${id}-${name}`;
+            const attributes = {
+              name,
+              id: fieldId,
+              required,
+              disabled: busy,
+              autoComplete: auto,
+              placeholder,
+              "aria-invalid": Boolean(errors[name]),
+              "aria-describedby": errors[name] ? `${fieldId}-error` : undefined,
+              onChange: () => clearError(name),
+            };
+            return (
+              <div className="brief-field" key={name}>
+                <label htmlFor={fieldId}>{label}{required && " *"}</label>
+                {type === "select" ? (
+                  <select {...attributes}>
+                    <option value="">Select a service</option>
+                    {categories.map(service => <option key={service.id}>{service.title}</option>)}
+                  </select>
+                ) : type === "textarea" ? (
+                  <textarea {...attributes} rows={3} maxLength={max} />
+                ) : <input {...attributes} type={type} maxLength={max} />}
+                {errors[name] && <p id={`${fieldId}-error`} role="alert">{errors[name]}</p>}
+              </div>
+            );
+          })}
+          <button type="submit" className="brief-submit-btn" disabled={busy || available === null}>
+            {busy ? "Sending…" : available === false ? "Copy enquiry" : "Send enquiry ↗"}
+          </button>
+          <p role="status">
+            {status === "copied" && <>Copied, not sent. Paste your enquiry into an email to <a href={`mailto:${email}`}>{email}</a>.</>}
+            {status === "sent" && "Thank you. Your enquiry was sent."}
+            {status === "unavailable" && <>The form is currently unavailable. Your enquiry was not sent. Please email <a href={`mailto:${email}`}>{email}</a>.</>}
+            {status === "error" && <>We couldn’t confirm delivery. Try again or email <a href={`mailto:${email}`}>{email}</a>.</>}
+          </p>
+        </form>
+      </section>
+    );
+  }
 
   return (
-    <section id="brief" className={className || "bg-canvas px-4 py-24 md:px-10"}>
-      <div className="mx-auto max-w-[1400px] rounded-[2.5rem] border border-ink/10 bg-header p-6 shadow-[0_24px_60px_rgba(0, 0, 0,0.08)] md:p-12">
-        <div className="grid gap-12 md:grid-cols-[1fr_1.3fr] md:gap-16">
-          {/* Left: heading, description, direct details */}
-          <div className="flex flex-col gap-8">
-            <h2 className="text-4xl leading-[1.05] tracking-tight text-ink md:text-5xl">
-              Get in <span className="text-muted">—</span>
-              <br />
-              touch with us
-            </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-ink/70">
-              Whether you&rsquo;ve got an impossible brief, need production at scale, or just want to talk shape — our team is ready.
-            </p>
-
-            <div className="flex flex-col gap-6 text-sm">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium uppercase tracking-wide text-ink/50">Office</span>
-                {footer.office.lines.map((line) => (
-                  <span key={line} className="text-ink/80">{line}</span>
-                ))}
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium uppercase tracking-wide text-ink/50">Email</span>
-                <a href={`mailto:${footer.contact.lines[1]}`} className="text-ink hover:underline underline-offset-4">
-                  {footer.contact.lines[1]}
-                </a>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium uppercase tracking-wide text-ink/50">Phone</span>
-                <a href={`tel:${footer.contact.lines[0]}`} className="text-ink hover:underline underline-offset-4">
-                  {footer.contact.lines[0]}
-                </a>
-              </div>
+    <section id="brief" className={`contact-shell study-band--peach ${className}`}>
+      <DotPattern variant="peach" />
+      <div className="contact-wrap">
+        {/* Top Editorial Masthead */}
+        <header className="contact-masthead">
+          <div className="contact-masthead__top">
+            <Link href="/" className="contact-back">
+              <span aria-hidden="true">←</span> Back to home
+            </Link>
+            <div className="contact-masthead__meta">
+              <span className="contact-eyebrow">{contact.label}<i /></span>
+              <span className="contact-index">[ {contact.index} ]</span>
             </div>
-
-            <a
-              href={social.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex w-fit items-center gap-3 rounded-full bg-ink px-5 py-3 text-xs font-medium uppercase tracking-wide text-accent transition-transform duration-300 hover:scale-[1.03]"
-            >
-              Live chat
-              <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-ink transition-transform duration-500 group-hover:translate-x-0.5">
-                →
-              </span>
-            </a>
           </div>
 
-          {/* Right: three-tap brief picker + form */}
-          <div className="flex flex-col gap-8">
-            <fieldset className="flex flex-col gap-5 rounded-2xl border border-ink/10 bg-canvas p-5 md:p-6">
-              <legend className="flex w-full flex-wrap items-baseline justify-between gap-2 px-1 text-xs font-medium uppercase tracking-wide text-ink">
-                <span>Brief us in three taps</span>
-                <span className="font-normal normal-case tracking-normal text-ink/50">
-                  {briefLine(taps) || `${taps.type || "[Type]"} · ${taps.scope || "[Size]"} · ${taps.when || "[When]"}`}
-                </span>
-              </legend>
-              {TAP_ROWS.map((row, i) => (
-                <div key={row.key} role="group" aria-label={row.label} className="flex flex-col gap-2">
-                  <span className="text-xs text-ink/60">0{i + 1} — {row.label}</span>
-                  <div className="flex flex-wrap gap-2">
-                    {row.options.map((option) => {
-                      const active = taps[row.key] === option;
-                      return (
-                        <button
-                          type="button"
-                          key={option}
-                          aria-pressed={active}
-                          onClick={() => pickTap(row.key, option)}
-                          className={`rounded-full border px-3 py-1.5 text-xs transition-colors duration-300 ${
-                            active ? "border-ink bg-ink text-accent" : "border-ink/20 text-ink/70 hover:border-ink/50"
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      );
-                    })}
+          <div className="contact-masthead__titles">
+            <Heading id={`${id}-heading`} className="contact-masthead__h1">
+              Let’s turn your brief into an unforgettable experience.
+            </Heading>
+            <p className="contact-masthead__lead">{contact.heading}</p>
+          </div>
+        </header>
+
+        {/* Full-Page 38% / 62% Asymmetric Ratio Split */}
+        <div className="contact-split">
+          {/* Left ~38%: Direct Studio Channels */}
+          <aside className="contact-rail" aria-label="Studio contact details">
+            <div className="contact-studio-card">
+              <div className="contact-studio-card__head">
+                <span className="contact-eyebrow-light">Direct Channels<i /></span>
+                <Sparkle size={26} className="contact-studio-card__sparkle" />
+              </div>
+
+              <div className="contact-channel-group">
+                <span className="contact-channel-label">Project Desk Email</span>
+                <div className="contact-channel-row">
+                  <a href={`mailto:${email}`} className="contact-channel-primary">{email}</a>
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="contact-copy-chip"
+                    aria-label={`Copy ${email}`}
+                  >
+                    {emailCopied ? "Copied ✓" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="contact-channel-group">
+                <span className="contact-channel-label">Phone &amp; WhatsApp</span>
+                <div className="contact-phone-list">
+                  <a href={`tel:${primaryPhone.replaceAll(" ", "")}`} className="contact-channel-link">
+                    {primaryPhone}
+                  </a>
+                  {secondaryPhone && (
+                    <a href={`tel:${secondaryPhone.replaceAll(" ", "")}`} className="contact-channel-link">
+                      {secondaryPhone}
+                    </a>
+                  )}
+                  {whatsappUrl && (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-whatsapp-pill"
+                    >
+                      Message on WhatsApp <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="contact-channel-group">
+                <span className="contact-channel-label">Studio &amp; Fabrication HQ</span>
+                <address className="contact-address">
+                  {footer.office.lines.map(line => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </address>
+              </div>
+
+              <div className="contact-sla-grid">
+                <div>
+                  <span className="contact-channel-label">Response Time</span>
+                  <p>Within 1 business day</p>
+                </div>
+                <div>
+                  <span className="contact-channel-label">Studio Hours</span>
+                  <p>Mon – Sat · 10:00 – 19:00 IST</p>
+                </div>
+              </div>
+
+              <div className="contact-socials-row">
+                {social.linkedin && (
+                  <a href={social.linkedin} target="_blank" rel="noopener noreferrer">
+                    LinkedIn <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {social.instagram && (
+                  <a href={social.instagram} target="_blank" rel="noopener noreferrer">
+                    Instagram <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </aside>
+
+          {/* Right ~62%: Project Brief Sheet */}
+          <div className="contact-sheet">
+            <div className="contact-sheet__head">
+              <div>
+                <span className="contact-eyebrow">Project Brief &amp; Enquiry Inbox<i /></span>
+                <h2>Share your requirement details</h2>
+              </div>
+              <p className="contact-sheet__hint">Fields marked <strong>*</strong> are required.</p>
+            </div>
+
+            {available === false && (
+              <div className="contact-banner contact-banner--warn" role="note">
+                Online submission is currently unavailable. Fill in your brief below to copy it directly and email{" "}
+                <a href={`mailto:${email}`}>{email}</a>.
+              </div>
+            )}
+
+            <form onSubmit={submit} noValidate aria-labelledby={`${id}-heading`} aria-busy={busy} className="contact-form">
+              <input name="website" autoComplete="off" tabIndex={-1} aria-hidden className="brief-trap" />
+
+              {/* Section 01: Contact & Company Details */}
+              <fieldset className="contact-fieldset">
+                <legend>
+                  <span className="contact-step-num">[ 01 ]</span>
+                  <span>Your &amp; Company Details</span>
+                </legend>
+
+                <div className="contact-grid-2">
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-name`}>Your name *</label>
+                    <input
+                      id={`${id}-name`}
+                      name="name"
+                      type="text"
+                      required
+                      disabled={busy}
+                      autoComplete="name"
+                      maxLength={120}
+                      placeholder="Priya Sharma"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? `${id}-name-error` : undefined}
+                      onChange={() => clearError("name")}
+                    />
+                    {errors.name && <p id={`${id}-name-error`} role="alert">{errors.name}</p>}
+                  </div>
+
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-company`}>Company / Brand name *</label>
+                    <input
+                      id={`${id}-company`}
+                      name="company"
+                      type="text"
+                      required
+                      disabled={busy}
+                      autoComplete="organization"
+                      maxLength={150}
+                      placeholder="Acme Brand Pvt. Ltd. (or Individual)"
+                      aria-invalid={Boolean(errors.company)}
+                      aria-describedby={errors.company ? `${id}-company-error` : undefined}
+                      onChange={() => clearError("company")}
+                    />
+                    {errors.company && <p id={`${id}-company-error`} role="alert">{errors.company}</p>}
+                  </div>
+
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-email`}>Work email *</label>
+                    <input
+                      id={`${id}-email`}
+                      name="email"
+                      type="email"
+                      required
+                      disabled={busy}
+                      autoComplete="email"
+                      maxLength={254}
+                      placeholder="you@company.com"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? `${id}-email-error` : undefined}
+                      onChange={() => clearError("email")}
+                    />
+                    {errors.email && <p id={`${id}-email-error`} role="alert">{errors.email}</p>}
+                  </div>
+
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-phone`}>Contact number (Phone / WhatsApp) *</label>
+                    <input
+                      id={`${id}-phone`}
+                      name="phone"
+                      type="tel"
+                      required
+                      disabled={busy}
+                      autoComplete="tel"
+                      maxLength={30}
+                      placeholder="+91 98XXX XXXXX"
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
+                      onChange={() => clearError("phone")}
+                    />
+                    {errors.phone && <p id={`${id}-phone-error`} role="alert">{errors.phone}</p>}
+                  </div>
+
+                  <div className="brief-field contact-field-full">
+                    <span className="brief-field__label" id={`${id}-preferred-label`}>Preferred way to reach you</span>
+                    <div className="contact-chip-row" role="radiogroup" aria-labelledby={`${id}-preferred-label`}>
+                      {preferredContactOptions.map(option => {
+                        const checked = preferredContact === option;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            role="radio"
+                            aria-checked={checked}
+                            disabled={busy}
+                            onClick={() => {
+                              setPreferredContact(option);
+                              clearError("preferredContact");
+                            }}
+                            className={`contact-chip ${checked ? "is-selected" : ""}`}
+                          >
+                            {option}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              ))}
-              {briefLine(taps) && (
-                <p role="status" className="text-xs text-ink/50">
-                  Enough to start — add your details below, or call us.
-                </p>
-              )}
-            </fieldset>
+              </fieldset>
 
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="brief-firstName" className="text-xs font-medium uppercase tracking-wide text-ink/60">First name</label>
-                  <input
-                    id="brief-firstName"
-                    name="firstName"
-                    type="text"
-                    placeholder="Enter your first name…"
-                    value={form.firstName}
-                    onChange={handleChange}
-                    autoComplete="given-name"
+              {/* Section 02: Requirement Details & Brief */}
+              <fieldset className="contact-fieldset">
+                <legend>
+                  <span className="contact-step-num">[ 02 ]</span>
+                  <span>Requirement Details &amp; Brief</span>
+                </legend>
+
+                <div className="brief-field contact-field-full">
+                  <div className="brief-label-row">
+                    <label htmlFor={`${id}-message`}>Share more about your requirements / project brief *</label>
+                    <span className="brief-char-count">{messageCount} / 5000</span>
+                  </div>
+                  <textarea
+                    id={`${id}-message`}
+                    name="message"
                     required
-                    className="rounded-xl border border-ink/15 bg-canvas px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                    disabled={busy}
+                    rows={6}
+                    maxLength={5000}
+                    placeholder="Share your objectives, key deliverables (stage, pavilion, activation, AV/tech, fabrication), brand guidelines, venue ideas, or anything else that helps us prepare a tailored response..."
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? `${id}-message-error` : undefined}
+                    onChange={e => {
+                      setMessageCount(e.target.value.length);
+                      clearError("message");
+                    }}
                   />
+                  {errors.message && <p id={`${id}-message-error`} role="alert">{errors.message}</p>}
                 </div>
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="brief-lastName" className="text-xs font-medium uppercase tracking-wide text-ink/60">Last name</label>
-                  <input
-                    id="brief-lastName"
-                    name="lastName"
-                    type="text"
-                    placeholder="Enter your last name…"
-                    value={form.lastName}
-                    onChange={handleChange}
-                    autoComplete="family-name"
-                    className="rounded-xl border border-ink/15 bg-canvas px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-                  />
+
+                <div className="contact-grid-2">
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-referenceUrl`}>Brief / RFP / reference deck link</label>
+                    <input
+                      id={`${id}-referenceUrl`}
+                      name="referenceUrl"
+                      type="url"
+                      disabled={busy}
+                      maxLength={500}
+                      placeholder="https://drive.google.com/... or Notion / Figma"
+                      aria-invalid={Boolean(errors.referenceUrl)}
+                      aria-describedby={errors.referenceUrl ? `${id}-referenceUrl-error` : undefined}
+                      onChange={() => clearError("referenceUrl")}
+                    />
+                    {errors.referenceUrl && <p id={`${id}-referenceUrl-error`} role="alert">{errors.referenceUrl}</p>}
+                  </div>
+
+                  <div className="brief-field">
+                    <label htmlFor={`${id}-referralSource`}>How did you hear about Rock Castle?</label>
+                    <select
+                      id={`${id}-referralSource`}
+                      name="referralSource"
+                      disabled={busy}
+                      defaultValue=""
+                      onChange={() => clearError("referralSource")}
+                    >
+                      <option value="">Select an option</option>
+                      {referralOptions.map(item => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex flex-col gap-2">
-                <label htmlFor="brief-email" className="text-xs font-medium uppercase tracking-wide text-ink/60">Email</label>
-                <input
-                  id="brief-email"
-                  name="email"
-                  type="email"
-                  placeholder="Enter your email address…"
-                  value={form.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                  required
-                  className="rounded-xl border border-ink/15 bg-canvas px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-                />
-              </div>
+                <label className="contact-checkbox">
+                  <input type="checkbox" name="ndaRequired" value="yes" disabled={busy} />
+                  <span>Request a mutual NDA before sharing confidential decks, CAD files, or commercial budgets.</span>
+                </label>
+              </fieldset>
 
-              <div className="flex flex-col gap-2">
-                <label htmlFor="brief-message" className="text-xs font-medium uppercase tracking-wide text-ink/60">How can we help you?</label>
-                <textarea
-                  id="brief-message"
-                  name="message"
-                  rows={5}
-                  placeholder="Tell us about your idea or project…"
-                  value={form.message}
-                  onChange={handleChange}
-                  required
-                  className="resize-none rounded-xl border border-ink/15 bg-canvas px-4 py-3 text-sm text-ink placeholder:text-ink/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-                />
-              </div>
-
-              {status === "error" && (
-                <div role="alert" className="rounded-xl border border-red-900/20 bg-red-900/5 px-4 py-3 text-xs text-red-900">
-                  ⚠ {errorMessage}
-                </div>
-              )}
-              {status === "success" && (
-                <div role="status" className="rounded-xl border border-ink/15 bg-ink/5 px-4 py-3 text-xs text-ink">
-                  ✓ Thank you! Your message has been sent to our team.
-                </div>
-              )}
-
-              <div className="flex justify-end">
+              {/* Form Actions & Live Feedback */}
+              <div className="contact-submit-bar">
                 <button
                   type="submit"
-                  disabled={status === "sending"}
-                  className="inline-flex items-center gap-3 rounded-full bg-ink px-6 py-3 text-xs font-medium uppercase tracking-wide text-accent transition-opacity duration-300 disabled:opacity-60"
+                  className="brief-submit-btn"
+                  data-magnetic
+                  data-magnetic-strength="0.18"
+                  disabled={busy || available === null}
                 >
-                  <span>{status === "sending" ? "Sending…" : "Send message"}</span>
-                  <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-ink">
-                    {status === "sending" ? (
-                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink" />
-                    ) : (
-                      "→"
-                    )}
-                  </span>
+                  {busy ? "Sending brief…" : available === false ? "Copy enquiry ↗" : "Submit project brief ↗"}
                 </button>
+                <p className="contact-submit-note">
+                  Prefer direct email? Write to <a href={`mailto:${email}`}>{email}</a>
+                </p>
+              </div>
+
+              <div role="status" className="contact-status-region">
+                {status === "sent" && (
+                  <div className="contact-banner contact-banner--success">
+                    <strong>Project brief received{referenceCode ? ` · Ref ${referenceCode}` : ""}.</strong>
+                    <span>
+                      Thank you for reaching out. Our production desk will review your brief and reply within one business day.
+                    </span>
+                  </div>
+                )}
+                {status === "copied" && (
+                  <div className="contact-banner contact-banner--warn">
+                    Copied, not sent. Paste your brief into an email to <a href={`mailto:${email}`}>{email}</a>.
+                  </div>
+                )}
+                {status === "unavailable" && (
+                  <div className="contact-banner contact-banner--error">
+                    Online submission is currently unavailable. Please email your brief directly to{" "}
+                    <a href={`mailto:${email}`}>{email}</a>.
+                  </div>
+                )}
+                {status === "error" && (
+                  <div className="contact-banner contact-banner--error">
+                    We couldn’t confirm delivery. Please try again or email{" "}
+                    <a href={`mailto:${email}`}>{email}</a>.
+                  </div>
+                )}
               </div>
             </form>
           </div>

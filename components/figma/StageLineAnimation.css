@@ -135,7 +135,7 @@
 /* Mobile Responsiveness */
 @media (max-width: 900px) {
   .stage-svg-container {
-    width: clamp(260px, 75vw, 380px);
+    width: min(75vw, 380px);
     margin-right: clamp(16px, 4vw, 32px);
   }
   .stage-baseline-right {

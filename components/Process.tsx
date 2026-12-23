@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import SlideUpText from "@/components/ui/SlideUpText";
 import { process as processContent } from "@/lib/content";
 

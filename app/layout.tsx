@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Martian_Mono, Poppins } from "next/font/google";
 import "./globals.css";
-import { brand } from "@/lib/content";
 
 // Geometric sans that matches the reference typography
 const sans = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const mono = Martian_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-martian-mono",
   display: "swap",
 });
 
@@ -28,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <head>
         <link rel="icon" href="/rockcastle-logo.jpg" />
         <link rel="shortcut icon" href="/rockcastle-logo.jpg" />

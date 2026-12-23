@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import SlideUpText from "@/components/ui/SlideUpText";
-import { stats, social } from "@/lib/content";
+import { useSiteData } from "@/components/SiteDataProvider";
 import { useInView } from "@/lib/hooks";
-import { HeartHandDrawing } from "@/components/figma/Drawings";
 import DotPattern from "@/components/ui/DotPattern";
 import "./Stats.css";
 
@@ -107,6 +106,7 @@ function RunningMetric({ value, delay = 0 }: { value: string; delay?: number }) 
    Experiential and live events metrics for Rock Castle Entertainment
 */
 export default function Stats() {
+  const { stats, social, videoSources } = useSiteData();
   const figures = stats.figures;
   const { ref: drawRef, inView: drawIn } = useInView<HTMLDivElement>(0.2);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,16 +114,22 @@ export default function Stats() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.controls = true;
+      video.preload = "metadata";
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          video.preload = "auto";
           video.play().catch(() => { });
         } else {
           video.pause();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05, rootMargin: "200px 0px" }
     );
 
     observer.observe(video);
@@ -252,8 +258,9 @@ export default function Stats() {
                 {/* Looping Content Video */}
                 <video
                   ref={videoRef}
-                  src="/video1.mp4"
-                  autoPlay
+                  src={videoSources.social}
+                  poster={videoSources.poster || "/stills/mytrident-hall.jpg"}
+                  preload="metadata"
                   loop
                   muted
                   playsInline
@@ -314,14 +321,14 @@ export default function Stats() {
             </div>
 
             {/* Follow Us on Instagram CTA Button next to stats */}
-            <div className="mt-6 lg:mt-8 flex items-center justify-start">
+            {social.showInstagram && <div className="mt-6 lg:mt-8 flex items-center justify-start">
               <a
                 href={social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-magnetic
                 aria-label="Follow Rock Castle on Instagram"
-                className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#fff1e7] text-[#151515] font-medium text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-105 hover:bg-[#f4f6f9] shadow-[0_8px_24px_rgba(0,0,0,0.22)] active:scale-95 cursor-pointer select-none"
+                className="group inline-flex items-center gap-3 px-4 py-3.5 rounded-full bg-[#fff1e7] text-[#151515] font-medium text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-105 hover:bg-[#f4f6f9] active:scale-95 cursor-pointer select-none"
               >
                 <InstagramIcon className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 text-[#151515]" />
                 <span className="font-semibold uppercase tracking-wider text-[11px] sm:text-xs">
@@ -331,7 +338,7 @@ export default function Stats() {
                   ↗
                 </span>
               </a>
-            </div>
+            </div>}
           </div>
 
           {/* Line-art hand + heart + arrow (client Figma) */}

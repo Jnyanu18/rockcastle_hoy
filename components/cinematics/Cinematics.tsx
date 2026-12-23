@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { brand } from "@/lib/content";
 import { ROCKCASTLE_LOGO_PATH } from "./rockcastleLogoPath";
 import "./cinematics.css";
 
@@ -26,9 +25,6 @@ gsap.registerPlugin(ScrollTrigger);
 const SESSION_KEY = "rc-cine-intro-v7";
 const EXPO_IN_OUT = "expo.inOut";
 const EXPO_OUT = "expo.out";
-
-type LenisLike = { stop: () => void; start: () => void };
-const lenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,16 +54,11 @@ function TitleSequence({ onDone }: { onDone: () => void }) {
     const el = root.current;
     if (!el) return;
 
-    if (seenIntro() || reducedMotion()) {
+    if (seenIntro() || reducedMotion() || window.location.hash || window.scrollY > 0) {
       setShow(false);
       onDone();
       return;
     }
-
-    const html = document.documentElement;
-    html.classList.add("cine-intro");
-    lenis()?.stop();
-    window.scrollTo(0, 0);
 
     const hero = document.getElementById("home");
     const q = gsap.utils.selector(el);
@@ -83,23 +74,47 @@ function TitleSequence({ onDone }: { onDone: () => void }) {
       p.style.strokeDashoffset = `${len + cap * 2}`;
     });
 
+    let finished = false;
     const finish = () => {
-      html.classList.remove("cine-intro");
-      lenis()?.start();
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("wheel", dismissEarly);
+      window.removeEventListener("touchstart", dismissEarly);
+      window.removeEventListener("pointerdown", dismissEarly);
+      window.removeEventListener("keydown", dismissEarly);
+      window.removeEventListener("scroll", dismissEarly);
       markIntroSeen();
       setShow(false);
       onDone();
     };
 
+    const dismissEarly = () => {
+      if (finished) return;
+      tl.kill();
+      if (hero) gsap.set(hero, { "--cine-zoom": 1 });
+      gsap.to(el, {
+        opacity: 0,
+        duration: 0.22,
+        ease: "power2.out",
+        onComplete: finish,
+      });
+    };
+
+    window.addEventListener("wheel", dismissEarly, { passive: true, once: true });
+    window.addEventListener("touchstart", dismissEarly, { passive: true, once: true });
+    window.addEventListener("pointerdown", dismissEarly, { passive: true, once: true });
+    window.addEventListener("keydown", dismissEarly, { passive: true, once: true });
+    window.addEventListener("scroll", dismissEarly, { passive: true, once: true });
+
     const tl = gsap.timeline({ onComplete: finish });
-    tl.set(hero, { "--cine-zoom": 1.18 })
+    tl.set(hero, { "--cine-zoom": 1.12 })
       .set(q(".cine-intro-logo-svg"), { opacity: 1 })
       .set(q("[data-tagline]"), { opacity: 0, clipPath: "inset(0 100% 0 0)" })
       // Loading bar & counter appear right as the writing starts
       .fromTo(
         q("[data-progress-track], [data-count-bar]"),
         { opacity: 0 },
-        { opacity: 1, duration: 0.25, ease: "power2.out" },
+        { opacity: 1, duration: 0.2, ease: "power2.out" },
         0.02
       )
       // 1. Immediately write out "ROCK" handwritten brush script in a continuous, fluid flow
@@ -107,9 +122,9 @@ function TitleSequence({ onDone }: { onDone: () => void }) {
         q("[data-rock-stroke]"),
         {
           strokeDashoffset: 0,
-          duration: 0.28,
+          duration: 0.22,
           ease: "sine.inOut",
-          stagger: 0.11,
+          stagger: 0.08,
         },
         0.02
       )
@@ -118,49 +133,49 @@ function TitleSequence({ onDone }: { onDone: () => void }) {
         q("[data-castle-stroke]"),
         {
           strokeDashoffset: 0,
-          duration: 0.34,
+          duration: 0.26,
           ease: "power2.out",
-          stagger: 0.055,
+          stagger: 0.04,
         },
-        0.66
+        0.48
       )
       // 3. Swipe the signature brush underline and pop the exclamation dot
       .to(
         q("[data-underline-stroke]"),
         {
           strokeDashoffset: 0,
-          duration: 0.42,
+          duration: 0.3,
           ease: "power2.out",
         },
-        1.02
+        0.74
       )
       .to(
         q("[data-underline-dot]"),
         {
           strokeDashoffset: 0,
-          duration: 0.18,
+          duration: 0.14,
           ease: "back.out(2)",
         },
-        1.36
+        0.98
       )
       // 4. Write out "experiences un-ltd." tagline underneath after logo writes
       .to(
         q("[data-tagline]"),
-        { clipPath: "inset(0 0% 0 0)", opacity: 1, duration: 0.5, ease: "power2.out" },
-        1.22
+        { clipPath: "inset(0 0% 0 0)", opacity: 1, duration: 0.36, ease: "power2.out" },
+        0.88
       )
       // Counter ticks up to 100% and orange loading bar fills across the logo writing sequence
       .fromTo(
         q("[data-progress-fill]"),
         { scaleX: 0 },
-        { scaleX: 1, duration: 1.75, ease: "power2.inOut" },
+        { scaleX: 1, duration: 1.2, ease: "power2.inOut" },
         0.02
       )
       .to(
         tc,
         {
           f: 100,
-          duration: 1.75,
+          duration: 1.2,
           ease: "power2.inOut",
           onUpdate: () => {
             if (!counter) return;
@@ -172,19 +187,23 @@ function TitleSequence({ onDone }: { onDone: () => void }) {
       // Logo scales gently and fades out as the gate splits open
       .to(
         q("[data-logo-stage]"),
-        { scale: 1.04, opacity: 0, duration: 0.42, ease: "power2.in" },
-        2.0
+        { scale: 1.03, opacity: 0, duration: 0.3, ease: "power2.in" },
+        1.32
       )
-      .to(q("[data-count-bar]"), { opacity: 0, duration: 0.3 }, 2.0)
-      .to(q("[data-half='top']"), { yPercent: -101, duration: 1.05, ease: EXPO_IN_OUT }, 2.2)
-      .to(q("[data-half='bottom']"), { yPercent: 101, duration: 1.05, ease: EXPO_IN_OUT }, 2.2)
+      .to(q("[data-count-bar]"), { opacity: 0, duration: 0.22 }, 1.32)
+      .to(q("[data-half='top']"), { yPercent: -101, duration: 0.68, ease: EXPO_IN_OUT }, 1.44)
+      .to(q("[data-half='bottom']"), { yPercent: 101, duration: 0.68, ease: EXPO_IN_OUT }, 1.44)
       // Camera push: the hero settles from a tight frame to its resting framing.
-      .to(hero, { "--cine-zoom": 1, duration: 1.9, ease: EXPO_OUT }, 2.35);
+      .to(hero, { "--cine-zoom": 1, duration: 1.1, ease: EXPO_OUT }, 1.5);
 
     return () => {
+      finished = true;
+      window.removeEventListener("wheel", dismissEarly);
+      window.removeEventListener("touchstart", dismissEarly);
+      window.removeEventListener("pointerdown", dismissEarly);
+      window.removeEventListener("keydown", dismissEarly);
+      window.removeEventListener("scroll", dismissEarly);
       tl.kill();
-      html.classList.remove("cine-intro");
-      lenis()?.start();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -450,8 +469,8 @@ function useScrollCinematics(enabled: boolean) {
       }
 
       /* 5. Work plates: each image starts long and settles as the plate lands. */
-      const rail = document.querySelector<HTMLElement>(".rx-plate__media")?.closest("section");
-      const plateImgs = gsap.utils.toArray<HTMLElement>(".rx-plate__media img");
+      const rail = document.querySelector<HTMLElement>(".category-media")?.closest("section");
+      const plateImgs = gsap.utils.toArray<HTMLElement>(".category-media img");
       if (rail && plateImgs.length) {
         gsap.fromTo(
           plateImgs,
@@ -490,7 +509,10 @@ function useScrollCinematics(enabled: boolean) {
             });
           },
         });
-        cleanups.push(() => anims().forEach((a) => (a.playbackRate = 1)));
+        cleanups.push(() => {
+          gsap.killTweensOf(speed);
+          anims().forEach((a) => (a.playbackRate = 1));
+        });
       }
 
       /* 7. Contact lifts away; the footer rises into focus behind it. */

@@ -10,28 +10,37 @@ import Leadership from "@/components/sections/Leadership";
 import Footer from "@/components/Footer.jsx";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import Cinematics from "@/components/cinematics/Cinematics";
+import { SiteDataProvider } from "@/components/SiteDataProvider";
+import DotPattern from "@/components/ui/DotPattern";
+import { getSiteData } from "@/lib/site-store";
+import { publicData } from "@/lib/site-data";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const data = publicData(await getSiteData());
   return (
-    <>
+    <SiteDataProvider data={data}>
       <Navigation />
       <main>
-        {/* Sticky Hero with Curtain-rising Statement (Who are we) Scroll Effect */}
+        {/* Sticky Hero with Curtain-rising Statement (Who are we + Featured) Scroll Effect */}
         <div className="relative z-20">
           <Hero />
-          <WhoWeAre />
+          <div className="relative z-10 bg-[#fff1e7]" style={{ backgroundColor: "#fff1e7" }}>
+            <DotPattern variant="peach" />
+            <WhoWeAre about={data.about} embedded />
+            <RecentExperiences embedded />
+          </div>
         </div>
-        <RecentExperiences />
+        <Clients clients={{ label: "Our clients", logos: data.logos }} />
         <Stats />
         <ScrollingServices id="services" />
-        <Awards />
+        <Awards awards={data.awards} />
 
-        <Leadership />
-        <Clients />
+        <Leadership members={data.team} />
       </main>
       <Footer />
-      <WhatsAppButton />
+      <WhatsAppButton number={data.whatsappNumber} />
       <Cinematics />
-    </>
+    </SiteDataProvider>
   );
 }

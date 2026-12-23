@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import useOverlay from "./hooks/useOverlay";
 import { createPortal } from "react-dom";
 
 interface HeroVideoModalProps {
   isOpen: boolean;
   onClose: () => void;
   videoSrc?: string;
+  poster?: string;
   title?: string;
 }
 
@@ -20,56 +22,70 @@ function formatTime(seconds: number): string {
 export default function HeroVideoModal({
   isOpen,
   onClose,
-  videoSrc = "/rockcastle.mp4",
+  videoSrc,
+  poster,
   title = "Rock Castle Showreel",
 }: HeroVideoModalProps) {
-  const [mounted, setMounted] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  useOverlay(isOpen, dialog, onClose);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [fit, setFit] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement & { webkitEnterFullscreen?: () => void }>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Lock background scroll when modal is open
-  useEffect(() => {
     if (!isOpen) return;
-
-    window.__lenis?.stop();
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.__lenis?.start();
-    };
+    const update = () => setFullscreen(document.fullscreenElement === dialog.current);
+    update();
+    setCanFullscreen(document.fullscreenEnabled || Boolean(videoRef.current?.webkitEnterFullscreen));
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
   }, [isOpen]);
 
-  // Reset video state when opened
-  useEffect(() => {
-    if (isOpen) {
-      setIsPlaying(true);
-      setShowControls(true);
-      if (videoRef.current) {
-        videoRef.current.currentTime = 0;
-        videoRef.current.play().catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    } else {
-      if (videoRef.current) {
-        videoRef.current.pause();
-      }
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await dialog.current?.requestFullscreen();
+      else videoRef.current?.webkitEnterFullscreen?.();
+    } catch {
+      // The host can disallow native fullscreen. The viewport player stays usable.
+      setCanFullscreen(false);
     }
-  }, [isOpen]);
+  };
+
+  // Keep playback intent across a source switch, including a paused orientation change.
+  const resumeAt = useRef(0);
+  const wantsPlayback = useRef(true);
+  useEffect(() => {
+    if (!isOpen) {
+      resumeAt.current = 0;
+      wantsPlayback.current = true;
+      setCurrentTime(0);
+      setDuration(0);
+      setFit(false);
+      setIsDragging(false);
+      return;
+    }
+    const video = videoRef.current;
+    if (!video) return;
+    setFailed(false);
+    setShowControls(true);
+    if (wantsPlayback.current) video.play().catch(() => setIsPlaying(false));
+    return () => {
+      video.pause();
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    };
+  }, [isOpen, videoSrc]);
 
   // Handle auto-hiding controls during playback
   const resetControlsTimer = useCallback(() => {
@@ -82,12 +98,20 @@ export default function HeroVideoModal({
     }
   }, [isPlaying, isDragging]);
 
+  useEffect(() => {
+    if (isOpen) resetControlsTimer();
+    return () => {
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    };
+  }, [isOpen, resetControlsTimer]);
+
   // Play / Pause toggle
   const togglePlay = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
 
+    wantsPlayback.current = video.paused;
     if (video.paused) {
       video.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
@@ -110,11 +134,14 @@ export default function HeroVideoModal({
   // Video time updates
   const handleTimeUpdate = () => {
     if (!videoRef.current || isDragging) return;
-    setCurrentTime(videoRef.current.currentTime);
+    if (!videoRef.current.readyState) return;
+    resumeAt.current = videoRef.current.currentTime;
+    setCurrentTime(resumeAt.current);
   };
 
   const handleLoadedMetadata = () => {
     if (!videoRef.current) return;
+    if (resumeAt.current) videoRef.current.currentTime = Math.min(resumeAt.current, videoRef.current.duration);
     setDuration(videoRef.current.duration);
     setIsMuted(videoRef.current.muted);
   };
@@ -128,50 +155,9 @@ export default function HeroVideoModal({
     const rect = bar.getBoundingClientRect();
     const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const newTime = pos * duration;
+    resumeAt.current = newTime;
     video.currentTime = newTime;
     setCurrentTime(newTime);
-  };
-
-  const handleTimelineMouseDown = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsDragging(true);
-    seekToPosition(e.clientX);
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      seekToPosition(moveEvent.clientX);
-    };
-
-    const onMouseUp = () => {
-      setIsDragging(false);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
-  };
-
-  const handleTimelineTouchStart = (e: React.TouchEvent) => {
-    e.stopPropagation();
-    setIsDragging(true);
-    if (e.touches.length > 0) {
-      seekToPosition(e.touches[0].clientX);
-    }
-
-    const onTouchMove = (moveEvent: TouchEvent) => {
-      if (moveEvent.touches.length > 0) {
-        seekToPosition(moveEvent.touches[0].clientX);
-      }
-    };
-
-    const onTouchEnd = () => {
-      setIsDragging(false);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-    };
-
-    window.addEventListener("touchmove", onTouchMove);
-    window.addEventListener("touchend", onTouchEnd);
   };
 
   // Keyboard shortcut controls
@@ -179,10 +165,8 @@ export default function HeroVideoModal({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === " " || e.key === "k") {
+      if (e.key === " " && e.target instanceof HTMLButtonElement) return;
+      if (e.key === " " || e.key === "k") {
         e.preventDefault();
         togglePlay();
       } else if (e.key === "m") {
@@ -205,13 +189,15 @@ export default function HeroVideoModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose, togglePlay, toggleMute, duration]);
 
-  if (!mounted || !isOpen) return null;
+  if (!isOpen) return null;
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return createPortal(
     <div
+      ref={dialog}
       role="dialog"
+      onFocus={resetControlsTimer}
       aria-modal="true"
       aria-label={title}
       onMouseMove={resetControlsTimer}
@@ -253,28 +239,19 @@ export default function HeroVideoModal({
         <video
           ref={videoRef}
           src={videoSrc}
-          autoPlay
+          poster={poster}
+          muted={isMuted}
+          onError={() => setFailed(true)}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
           playsInline
           loop
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
-          className="h-full w-full object-contain md:object-cover"
+          className={fit ? "h-full w-full object-contain" : "h-full w-full object-cover"}
         />
 
-        {/* Center Floating Pill: + : PAUSE : + / + : PLAY : + (from Reference Screenshot 2) */}
-        <div
-          className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-            showControls || !isPlaying ? "opacity-100 scale-100" : "opacity-0 scale-95"
-          }`}
-        >
-          <div className="pointer-events-auto flex items-center justify-center gap-2 sm:gap-3.5 rounded-full bg-[#ea7700] px-3.5 py-1.5 sm:px-7 sm:py-3 text-[#0A192F] shadow-[0_8px_30px_rgba(0, 0, 0,0.4)] border border-black/10 transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer">
-            <span className="text-xs sm:text-base font-light select-none leading-none text-[#0A192F]">+</span>
-            <span className="text-[9.5px] sm:text-[13px] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase select-none font-sans text-[#0A192F]">
-              {isPlaying ? "PAUSE" : "PLAY"}
-            </span>
-            <span className="text-xs sm:text-base font-light select-none leading-none text-[#0A192F]">+</span>
-          </div>
-        </div>
+        {failed && <p role="alert" className="absolute top-24 text-center text-white">The video could not load. Please close and try again.</p>}
       </div>
 
       {/* ========================================================
@@ -282,17 +259,17 @@ export default function HeroVideoModal({
           ======================================================== */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`fixed bottom-0 left-0 right-0 z-[1000000] px-5 pb-6 sm:px-10 sm:pb-8 pt-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent transition-opacity duration-300 ${
+        className={`focus-within:!opacity-100 fixed bottom-0 left-0 right-0 z-[1000000] px-5 pb-6 sm:px-10 sm:pb-8 pt-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent transition-opacity duration-300 ${
           showControls || !isPlaying ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center gap-4 sm:gap-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-1 sm:gap-5">
           {/* Play / Pause Toggle Button */}
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause video" : "Play video"}
-            className="flex h-9 w-9 items-center justify-center text-[#ea7700] transition-transform duration-150 hover:scale-110 active:scale-90 cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center text-[#ea7700] transition-transform duration-150 hover:scale-110 active:scale-90 cursor-pointer"
           >
             {isPlaying ? (
               // Pause Icon (two vertical bars matching image)
@@ -311,8 +288,15 @@ export default function HeroVideoModal({
           {/* Interactive Timeline Scrubber Track */}
           <div
             ref={progressBarRef}
-            onMouseDown={handleTimelineMouseDown}
-            onTouchStart={handleTimelineTouchStart}
+            tabIndex={0}
+            style={{ touchAction: "none" }}
+            onPointerDown={e => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setIsDragging(true);
+              seekToPosition(e.clientX);
+            }}
+            onPointerMove={e => { if (isDragging) seekToPosition(e.clientX); }}
+            onLostPointerCapture={() => setIsDragging(false)}
             role="slider"
             aria-label="Video scrubber"
             aria-valuemin={0}
@@ -343,12 +327,21 @@ export default function HeroVideoModal({
             <span>{formatTime(duration)}</span>
           </div>
 
+          <button
+            type="button"
+            aria-label={fit ? "Fill screen" : "Fit entire video"}
+            onClick={() => { setFit(value => !value); resetControlsTimer(); }}
+            className="h-11 min-w-11 cursor-pointer text-xs font-semibold tracking-wider uppercase text-white hover:text-[#ee7d2e]"
+          >
+            {fit ? "Fill" : "Fit"}
+          </button>
+
           {/* Audio Mute / Unmute Button */}
           <button
             type="button"
             onClick={toggleMute}
             aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-            className="flex h-9 w-9 items-center justify-center text-canvas/80 transition-colors duration-150 hover:text-[#ea7700] cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center text-canvas/80 transition-colors duration-150 hover:text-[#ea7700] cursor-pointer"
           >
             {isMuted ? (
               // Muted Icon
@@ -365,6 +358,18 @@ export default function HeroVideoModal({
               </svg>
             )}
           </button>
+          {canFullscreen && (
+            <button type="button" onClick={toggleFullscreen}
+              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="grid h-11 w-11 place-items-center text-white hover:text-[#ee7d2e] cursor-pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d={fullscreen
+                  ? "M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"
+                  : "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"} />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
     </div>,

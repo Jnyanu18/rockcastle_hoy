@@ -3,22 +3,28 @@ import Navigation from "@/components/Navigation";
 import BriefForm from "@/components/sections/BriefForm";
 import Footer from "@/components/Footer.jsx";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { SiteDataProvider } from "@/components/SiteDataProvider";
+import { getSiteData } from "@/lib/site-store";
+import { publicData } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Contact — Rock Castle",
+  title: "Contact Us — Rock Castle",
   description:
-    "Get in touch with Rock Castle. Whether you have an impossible brief, need production at scale, or want to talk shape — our team is ready.",
+    "Share your project brief with Rock Castle. Tell us about your brand, contact details, and requirement brief.",
 };
 
-export default function ContactPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ContactPage() {
+  const data = publicData(await getSiteData());
   return (
-    <>
+    <SiteDataProvider data={data}>
       <Navigation />
-      <main className="min-h-screen bg-canvas main--contact !shadow-none" style={{ boxShadow: "none" }}>
-        <BriefForm className="bg-canvas px-4 pt-28 pb-20 md:px-10 md:pt-36 md:pb-28" />
+      <main className="min-h-screen contact-page main--contact !shadow-none" style={{ boxShadow: "none" }}>
+        <BriefForm />
       </main>
       <Footer />
-      <WhatsAppButton />
-    </>
+      <WhatsAppButton number={data.whatsappNumber} />
+    </SiteDataProvider>
   );
 }

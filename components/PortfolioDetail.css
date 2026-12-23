@@ -1,0 +1,57 @@
+.portfolio { color: var(--black); background: var(--peach); }
+.portfolio article {
+  max-width: 1800px;
+  margin: auto;
+  padding: clamp(112px, 9vw, 164px) clamp(20px, 5vw, 86px) 60px;
+}
+.portfolio-return, .study-brand, .study-layout h2 {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  font-size: 13px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: .07em;
+}
+.portfolio-return { min-height: 44px; width: fit-content; }
+.portfolio-return span { color: var(--rc-orange); font-size: 24px; transition: transform .28s ease; }
+.portfolio-return:hover span { transform: translateX(-4px); }
+.portfolio-heading, .study-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 4vw;
+  margin: clamp(24px, 3vw, 50px) 0;
+}
+.portfolio h1 {
+  font-weight: 600;
+  font-size: clamp(40px, 5.1vw, 92px);
+  line-height: 1.05;
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+}
+.portfolio-heading p, .study-layout section p {
+  font-size: clamp(16px, 1.32vw, 23px);
+  line-height: 1.45;
+  max-width: 44ch;
+}
+.portfolio-heading p + p { margin-top: .35em; color: #544d49; }
+.portfolio-gallery { columns: 3; column-gap: var(--gutter); margin-bottom: 24px; }
+.portfolio-gallery:has(figure:nth-child(4)), .portfolio-gallery:not(:has(figure:nth-child(3))) { columns: 2; }
+.portfolio-gallery figure { break-inside: avoid; padding-bottom: var(--gutter); }
+.portfolio figure img { width: 100%; height: auto; }
+.study-layout { align-items: center; }
+.study-brand { margin-bottom: 18px; }
+.study-layout section { margin-top: clamp(22px, 2vw, 36px); }
+.study-layout h2 { margin-bottom: 6px; }
+.study-layout figure img { max-height: 72svh; object-fit: contain; }
+.study-film { display: block; width: 100%; max-height: 70svh; margin: 24px auto; background: black; }
+@media(max-width: 960px) {
+  .portfolio-gallery { columns: 2; }
+}
+@media(max-width: 760px) {
+  .portfolio-heading, .study-layout { grid-template-columns: 1fr; gap: 24px; }
+}
+@media(max-width: 600px) {
+  .portfolio article .portfolio-gallery { columns: 1; }
+}

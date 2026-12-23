@@ -32,9 +32,9 @@ export default function SmoothScroll() {
 
     if (prefersReducedMotion) return;
 
-    // Initialize Lenis with award-winning luxury smooth scrolling physics
+    // Initialize Lenis with responsive, low-inertia smooth scrolling
     const lenis = new Lenis({
-      duration: 0.95,
+      duration: 0.55,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
@@ -76,26 +76,33 @@ export default function SmoothScroll() {
     };
   }, []);
 
-  // Handle route changes smoothly
+  // Allow Next to restore history positions. Resolve legacy fragments as well
+  // as links arriving from an internal page after the new DOM is committed.
   useEffect(() => {
-    if (!lenisRef.current) return;
-
-    const hash = window.location.hash;
-    if (hash) {
-      const target = document.querySelector(hash);
-      if (target) {
-        setTimeout(() => {
-          lenisRef.current?.scrollTo(target as HTMLElement, {
-            offset: -20,
-            duration: 1.2,
-          });
-        }, 150);
-        return;
-      }
+    let frame = 0;
+    function settle() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const lenis = lenisRef.current;
+        lenis?.resize();
+        ScrollTrigger.refresh();
+        const hash = location.hash.slice(1);
+        const aliases: Record<string, string> = {
+          "our-work": "recent-experiences", work: "recent-experiences",
+          featured: "recent-experiences", team: "leadership",
+          capabilities: "services", "about-us": "about", "case-studies": "services",
+        };
+        const target = hash && document.getElementById(aliases[hash] || hash);
+        if (hash === "home") window.scrollTo(0, 0);
+        else if (target) target.scrollIntoView({ behavior: "instant" });
+      });
     }
-
-    lenisRef.current.scrollTo(0, { immediate: true });
-    ScrollTrigger.refresh();
+    settle();
+    window.addEventListener("hashchange", settle);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", settle);
+    };
   }, [pathname]);
 
   return null;

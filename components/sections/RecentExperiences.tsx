@@ -1,202 +1,267 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import recentExperiences from "@/data/recent-experiences";
-import StoryViewer from "@/components/sections/StoryViewer";
-import "@/components/sections/RecentExperiences.css";
+import { useSiteData } from "@/components/SiteDataProvider";
+import PortfolioImage from "@/components/PortfolioImage";
+import DotPattern from "@/components/ui/DotPattern";
+import "./RecentExperiences.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const filters = [
-  { label: "All", match: null },
-  { label: "Events", match: "Events" },
-  { label: "Activations", match: "Activation" },
-  { label: "Exhibitions", match: "Exhibition" },
-  { label: "Creative Strategy", match: "Creative Strategy" },
-] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Horizontal rail of story plates. Opening a plate hands off to the full-screen viewer. */
-export default function RecentExperiences() {
+/** Subject-aware focal points so cropped gallery frames keep key subjects visible. */
+const FOCAL_BY_SRC: Array<[string, string]> = [
+  ["cover-1", "50% 28%"],
+  ["cover-2", "50% 45%"],
+  ["cover-3", "50% 45%"],
+  ["cover-4", "50% 35%"],
+  ["service-07-2", "50% 48%"],
+  ["service-06-1", "50% 50%"],
+  ["service-07-3", "50% 38%"],
+];
+
+function getFocalPosition(src?: string): string {
+  if (!src) return "50% 42%";
+  const match = FOCAL_BY_SRC.find(([key]) => src.includes(key));
+  return match ? match[1] : "50% 42%";
+}
+
+type Cell =
+  | { kind: "label"; key: string }
+  | { kind: "photo"; key: string; photoIndex: number; item: ReturnType<typeof useSiteData>["fisheye"]["items"][number] };
+
+/**
+ * Computes per-card flex-grow weight inside a single horizontal row.
+ * Inactive row returns 1 (equal 25% cards); intro card stays ~25% when a sibling in Row 1 grows.
+ */
+function getDesktopFlexGrow(rowCells: Cell[], colIndex: number, activeColInRow: number | null): number {
+  if (activeColInRow === null) return 1;
+  const hasLabel = rowCells.some((c) => c.kind === "label");
+  if (hasLabel) {
+    // 1.3 / (1.3 + 2.65 + 0.625 + 0.625) = 25.00% intro stability, 51.0% active expansion
+    if (rowCells[colIndex].kind === "label") return 1.3;
+    return colIndex === activeColInRow ? 2.65 : 0.625;
+  }
+  return colIndex === activeColInRow ? 2.65 : 0.78;
+}
+
+/**
+ * Computes 2x2 subgrid tracks for narrow phones (<= 760px) inside each 4-card row wrapper
+ * so mobile remains a true 2-column x 4-row 2D gallery (never 8 vertical stacked strips).
+ */
+function getMobileSubgridStyle(activeInRow: number | null): CSSProperties | undefined {
+  if (activeInRow === null) return undefined;
+  const c = activeInRow % 2;
+  const r = Math.floor(activeInRow / 2);
+  return {
+    "--mob-cols": c === 0 ? "1.9fr 1fr" : "1fr 1.9fr",
+    "--mob-rows": r === 0 ? "1.65fr 1fr" : "1fr 1.65fr",
+  } as CSSProperties;
+}
+
+export default function RecentExperiences({ embedded = false }: { embedded?: boolean }) {
+  const { fisheye } = useSiteData();
   const sectionRef = useRef<HTMLElement>(null);
-  const railRef = useRef<HTMLUListElement>(null);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const returnFocusRef = useRef<number | null>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-  const [filter, setFilter] = useState<string | null>(null);
-  const shown = recentExperiences.filter((s) => !filter || s.category === filter);
+  const lastInputRef = useRef<string>("mouse");
+  const [active, setActive] = useState<number | null>(null);
 
-  // Plates rise into place every time the section arrives, not just the first.
+  const items = [...fisheye.items].sort((a, b) => a.order - b.order);
+  const labelSlot = Math.max(0, Math.min(items.length, fisheye.label.position));
+
+  const cells: Cell[] = items.map((item, i) => ({
+    kind: "photo",
+    key: item.id,
+    photoIndex: i,
+    item,
+  }));
+  cells.splice(labelSlot, 0, { kind: "label", key: "fisheye-label" });
+
+  const reset = useCallback(() => {
+    setActive(null);
+  }, []);
+
+  // Measure live navbar height so desktop fills calc(100dvh - var(--navbar-height)) cleanly.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const syncNavHeight = () => {
+      const nav = document.querySelector<HTMLElement>("header.nav");
+      const h = nav ? Math.round(nav.getBoundingClientRect().height) : 84;
+      if (h > 0) {
+        section.style.setProperty("--navbar-height", `${h}px`);
+      }
+    };
+
+    syncNavHeight();
+    const nav = document.querySelector<HTMLElement>("header.nav");
+    const ro = typeof ResizeObserver !== "undefined" && nav ? new ResizeObserver(syncNavHeight) : null;
+    if (nav && ro) ro.observe(nav);
+    window.addEventListener("resize", syncNavHeight);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", syncNavHeight);
+    };
+  }, []);
+
+  // Distinguish keyboard Tab navigation from mouse/touch input across all input devices.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab" || e.key.startsWith("Arrow") || e.key === "Enter" || e.key === " ") {
+        lastInputRef.current = "keyboard";
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+
+  // Reset active card when crossing mobile breakpoint.
+  useEffect(() => {
+    const mob = matchMedia("(max-width: 760px)");
+    mob.addEventListener("change", reset);
+    return () => mob.removeEventListener("change", reset);
+  }, [reset]);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!items.length || !section) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const ctx = gsap.context(() => {
-      const plates = gsap.utils.toArray<HTMLElement>(".rx-plate-card");
       gsap.fromTo(
-        ".rx-head-controls-bar > *",
-        { y: 28, opacity: 0 },
+        ".fisheye .fc",
+        { opacity: 0.2 },
         {
-          y: 0,
           opacity: 1,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: "expo.out",
-          scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "restart none restart none" },
-        },
+          duration: 0.45,
+          stagger: 0.03,
+          ease: "power2.out",
+          clearProps: "opacity",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 95%",
+            toggleActions: "play none none none",
+          },
+        }
       );
-      gsap.fromTo(
-        plates,
-        { y: 70, opacity: 0, clipPath: "inset(12% 0% 0% 0%)" },
-        {
-          y: 0,
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.1,
-          stagger: 0.09,
-          ease: "expo.out",
-          clearProps: "clipPath",
-          scrollTrigger: { trigger: railRef.current, start: "top 85%", toggleActions: "restart none restart none" },
-        },
-      );
-    }, sectionRef);
+    }, section);
+
     return () => ctx.revert();
-  }, []);
+  }, [items.length]);
 
-  const updateEdges = useCallback(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const start = rail.scrollLeft < 8;
-    const end = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-    setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
-  }, []);
+  if (!items.length) return null;
 
-  useEffect(() => {
-    updateEdges();
-    window.addEventListener("resize", updateEdges);
-    return () => window.removeEventListener("resize", updateEdges);
-  }, [updateEdges]);
+  const row0 = cells.slice(0, 4);
+  const row1 = cells.slice(4, 8);
+  const activeInRow0 = active !== null && active < 4 ? active : null;
+  const activeInRow1 = active !== null && active >= 4 ? active - 4 : null;
 
-  const scrollRail = (dir: -1 | 1) => {
-    const rail = railRef.current;
-    const plate = cardRefs.current[0];
-    if (!rail || !plate) return;
-    const gap = parseFloat(getComputedStyle(rail).columnGap || "0");
-    const step = plate.getBoundingClientRect().width + gap;
-    rail.scrollBy({ left: dir * step, behavior: "smooth" });
+  const renderRow = (rowCells: Cell[], rowIndex: number, activeInRow: number | null) => {
+    const baseOffset = rowIndex * 4;
+    return (
+      <div
+        className={`fe-row fe-row--${rowIndex === 0 ? "top" : "bottom"}`}
+        style={getMobileSubgridStyle(activeInRow)}
+      >
+        {rowCells.map((cell, colIndex) => {
+          const cellIndex = baseOffset + colIndex;
+          const grow = getDesktopFlexGrow(rowCells, colIndex, activeInRow);
+          const cardStyle: CSSProperties = { flexGrow: grow };
+
+          if (cell.kind === "label") {
+            return (
+              <div
+                className="fc lab"
+                key={cell.key}
+                style={cardStyle}
+                onPointerEnter={(e) => {
+                  lastInputRef.current = e.pointerType || "mouse";
+                  if (e.pointerType === "mouse") reset();
+                }}
+              >
+                <div className="lab-inner">
+                  <span className="mono lab-kicker">
+                    <i className="dot" aria-hidden="true" />
+                    {fisheye.label.kicker}
+                  </span>
+                  <h2>{fisheye.label.title}</h2>
+                  <span className="mono lab-caption">{fisheye.label.caption}</span>
+                </div>
+              </div>
+            );
+          }
+
+          const isActive = active === cellIndex;
+          const { item, photoIndex } = cell;
+
+          return (
+            <button
+              type="button"
+              key={cell.key}
+              className={`fc fc--photo${isActive ? " act" : ""}`}
+              data-i={photoIndex}
+              aria-pressed={isActive}
+              aria-label={`${item.category}: ${item.title}`}
+              style={cardStyle}
+              onPointerDown={(e) => {
+                lastInputRef.current = e.pointerType || "touch";
+              }}
+              onPointerEnter={(e) => {
+                lastInputRef.current = e.pointerType || "mouse";
+                if (e.pointerType === "mouse") setActive(cellIndex);
+              }}
+              onFocus={() => {
+                if (lastInputRef.current === "keyboard") {
+                  setActive(cellIndex);
+                }
+              }}
+              onClick={(e) => {
+                if (lastInputRef.current === "mouse" && e.detail > 0) return;
+                setActive((prev) => (prev === cellIndex ? null : cellIndex));
+              }}
+            >
+              <PortfolioImage
+                image={item.image}
+                eager
+                sizes="(max-width: 760px) 60vw, 52vw"
+                style={{ objectPosition: getFocalPosition(item.image?.src) }}
+              />
+              <span className="no mono">{pad(photoIndex + 1)}</span>
+              <div className="fl">
+                <span className="mono">{item.category}</span>
+                <b>{item.title}</b>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    );
   };
-
-  // The viewer asks where a story's plate is so it can expand from / collapse
-  // into it. If the visitor moved to another story inside the viewer, bring
-  // that plate into the rail first so the close resolves onto the right card.
-  const getOriginRect = useCallback((index: number) => {
-    const card = cardRefs.current[index];
-    const rail = railRef.current;
-    if (!card) return null;
-    const media = (card.querySelector(".rx-plate__media") as HTMLElement | null) ?? card;
-    let rect = media.getBoundingClientRect();
-    if (rail && (rect.left < 0 || rect.right > window.innerWidth)) {
-      rail.scrollLeft += rect.left - (window.innerWidth - rect.width) / 2;
-      rect = media.getBoundingClientRect();
-    }
-    const visible = rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
-    return visible ? rect : null;
-  }, []);
-
-  const onClosed = useCallback((index: number) => {
-    returnFocusRef.current = index;
-    setOpenIndex(null);
-  }, []);
-
-  // Focus returns to the plate of the story that was showing on close.
-  useEffect(() => {
-    if (openIndex !== null || returnFocusRef.current === null) return;
-    cardRefs.current[returnFocusRef.current]?.focus({ preventScroll: true });
-    returnFocusRef.current = null;
-  }, [openIndex]);
-
-  if (!recentExperiences.length) return null;
 
   return (
     <section
-      className="recent-experiences"
+      className={embedded ? "recent-experiences fisheye recent-experiences--embedded" : "recent-experiences fisheye"}
       id="recent-experiences"
       ref={sectionRef}
-      aria-label="Stories we’ve brought to life"
+      aria-label="Featured work"
     >
-      <div className="rx-intro-block">
-        <span className="rcf-eyebrow">FEATURED WORK<i></i></span>
-        <p className="rcf-featured__intro">
-          Every experience tells our story&mdash;of passion, creativity, and the pursuit of
-          excellence. This is Rock Castle Experiences. A showcase of events we&rsquo;ve proudly
-          brought to life, together with our clients and partners.
-        </p>
+      {!embedded && <DotPattern variant="peach" />}
+      <div
+        className="fe"
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") reset();
+        }}
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) reset();
+        }}
+      >
+        {renderRow(row0, 0, activeInRow0)}
+        {renderRow(row1, 1, activeInRow1)}
       </div>
-
-      <div className="rx-filters rx-head-controls-bar" role="tablist" aria-label="Filter stories">
-        {filters.map((f, index) => (
-          <span key={f.label} className="rx-filter-item">
-            {index > 1 && <span className="rx-filter-dot" aria-hidden="true" />}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={filter === f.match}
-              className={`rx-filter-btn ${filter === f.match ? "is-active" : ""}`}
-              onClick={() => setFilter(f.match)}
-            >
-              {f.label}
-            </button>
-          </span>
-        ))}
-        <span className="rx-filter-count">[ 02 ]</span>
-      </div>
-
-      <ul className="rx-rail" ref={railRef} onScroll={updateEdges} aria-label="Recent experiences">
-        {shown.map((story, index) => (
-          <li className="rx-rail__item" key={story.id}>
-            <button
-              type="button"
-              className="rx-plate-card"
-              ref={(el) => {
-                cardRefs.current[index] = el;
-              }}
-              onClick={() => setOpenIndex(index)}
-              aria-haspopup="dialog"
-              aria-label={`View story: ${story.title}, ${story.frames.length} frames`}
-            >
-              <span className="rx-plate">
-                <span className="rx-plate__media">
-                  <img src={story.cover} alt="" loading="lazy" decoding="async" />
-                </span>
-                {story.category && (
-                  <span className="rx-plate__tags" aria-hidden="true">
-                    <span className="rx-plate__tag">{story.category} <i>↗</i></span>
-                  </span>
-                )}
-
-                <span className="rx-plate__view" aria-hidden="true">
-                  <span className="rx-plate__view-pill">Experience <i>↗</i></span>
-                </span>
-              </span>
-
-              {/* Title lives below the photo frame, not overlaid on it */}
-              <span className="rx-plate__footer" aria-hidden="true">
-                <span className="rx-plate__title">{story.title}</span>
-                <span className="rx-plate__stats">Lorem ipsum &nbsp; Lorem ipsum &nbsp; Lorem ipsum</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {openIndex !== null && (
-        <StoryViewer
-          stories={shown}
-          startIndex={openIndex}
-          getOriginRect={getOriginRect}
-          onClosed={onClosed}
-        />
-      )}
     </section>
   );
 }
