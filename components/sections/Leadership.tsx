@@ -160,7 +160,7 @@ export default function Leadership({ members }: { members: TeamMember[] }) {
           </h2>
           <p className="leadership__desc">
             <SlideUpText split="words" stagger={0.01} delay={0.06} inView once>
-              Meet the thinkers, creators and doers who bring Rock Castle experiences to life—uniting imagination, expertise and a shared commitment to making every detail count.
+              Meet the thinkers, creators and doers who bring Rock Castle experiences to life.
             </SlideUpText>
           </p>
         </header>

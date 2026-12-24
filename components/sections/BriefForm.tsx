@@ -120,9 +120,7 @@ export default function BriefForm({ className = "", compact = false, active = tr
           <label htmlFor={`${id}-${name}`}>{label}{required && "*"}</label>
           <span className="brief-char-count">{messageCount} / {max}</span>
         </div>
-      ) : (
-        <label htmlFor={`${id}-${name}`}>{label}{required && "*"}</label>
-      )}
+      ) : null}
       {type === "textarea" ? (
         <textarea
           {...fieldProps(name, { required })}
@@ -132,14 +130,19 @@ export default function BriefForm({ className = "", compact = false, active = tr
           onChange={e => { setMessageCount(e.target.value.length); clearError(name); }}
         />
       ) : (
-        <input
-          {...fieldProps(name, { required })}
-          type={type}
-          autoComplete={auto}
-          maxLength={max}
-          placeholder={placeholders[name]}
-          onChange={() => clearError(name)}
-        />
+        /* Floating-label input: adapted from Uiverse.io "slippery-snail-18" by alexruix (https://uiverse.io/alexruix/slippery-snail-18), MIT License, Copyright (c) alexruix (Alex Ruiz) */
+        <div className="brief-input-group">
+          <input
+            {...fieldProps(name, { required })}
+            className="brief-input"
+            type={type}
+            autoComplete={auto}
+            maxLength={max}
+            placeholder=" "
+            onChange={() => clearError(name)}
+          />
+          <label htmlFor={`${id}-${name}`}>{label}{required && "*"}</label>
+        </div>
       )}
       {errors[name] && <p id={`${id}-${name}-error`} role="alert">{errors[name]}</p>}
     </div>
@@ -197,45 +200,17 @@ export default function BriefForm({ className = "", compact = false, active = tr
       <div className="contact-wrap">
         <div className="contact-split">
           <header className="contact-intro">
-            <div className="contact-masthead__meta">
-              <span className="contact-eyebrow">{contact.label}<i /></span>
-              <span className="contact-index">[ {contact.index} ]</span>
-            </div>
-
-            <Heading id={`${id}-heading`} className="contact-masthead__h1">
-              Let’s turn your brief into an unforgettable experience.
+            <Heading id={`${id}-heading`} className="contact-title">
+              Let’s connect
             </Heading>
-            <p className="contact-masthead__lead">
-              An experiential partner with architectural vision, speed and unyielding scale.
-            </p>
 
-            {/* Brand-matched sculptural orange ribbon accent */}
-            <div className="contact-sculpture" aria-hidden="true">
-              <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg" className="contact-sculpture__svg">
-                <defs>
-                  <linearGradient id="rc-ribbon-a" x1="40" y1="20" x2="310" y2="210" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#ffb37b" />
-                    <stop offset="45%" stopColor="#ee7d2e" />
-                    <stop offset="100%" stopColor="#b84a0b" />
-                  </linearGradient>
-                  <radialGradient id="rc-ribbon-spec" cx="38%" cy="32%" r="60%">
-                    <stop offset="0%" stopColor="#ffe5d0" stopOpacity="0.85" />
-                    <stop offset="45%" stopColor="#ee7d2e" stopOpacity="0.15" />
-                    <stop offset="100%" stopColor="#9d3c06" stopOpacity="0" />
-                  </radialGradient>
-                  <filter id="rc-ribbon-shadow" x="-15%" y="-15%" width="135%" height="145%">
-                    <feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#8a3808" floodOpacity="0.22" />
-                  </filter>
-                </defs>
-                <g filter="url(#rc-ribbon-shadow)" transform="rotate(-14 180 120)">
-                  <rect x="44" y="48" width="96" height="142" rx="48" fill="url(#rc-ribbon-a)" />
-                  <rect x="132" y="34" width="96" height="156" rx="48" fill="url(#rc-ribbon-a)" />
-                  <rect x="220" y="52" width="96" height="142" rx="48" fill="url(#rc-ribbon-a)" />
-                  <rect x="44" y="48" width="96" height="142" rx="48" fill="url(#rc-ribbon-spec)" />
-                  <rect x="132" y="34" width="96" height="156" rx="48" fill="url(#rc-ribbon-spec)" />
-                  <rect x="220" y="52" width="96" height="142" rx="48" fill="url(#rc-ribbon-spec)" />
-                </g>
-              </svg>
+            <div className="contact-map">
+              <iframe
+                title="Rock Castle office location, Gurugram"
+                src="https://www.google.com/maps?q=Landmark+Cyber+Park,+Sector+67,+Gurugram,+Haryana+122018&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
           </header>
 
@@ -256,10 +231,6 @@ export default function BriefForm({ className = "", compact = false, active = tr
                 >
                   {busy ? "Sending…" : "Send enquiry ↗"}
                 </button>
-                <p className="contact-submit-note">
-                  We reply within one business day, or reach us at{" "}
-                  <a href={`mailto:${email}`}>{email}</a>.
-                </p>
               </div>
 
               <div role="status" className="contact-status-region">{statusMessages}</div>

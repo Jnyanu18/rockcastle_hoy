@@ -27,7 +27,7 @@ export const about = {
 };
 
 export const videoSources = {
-  desktop: "/rockcastle.mp4",
+  desktop: "/hero-bg.mp4",
   film: "/rockcastle.mp4",
   mobile: "",
   mobileQuery: "(max-width: 767px) and (orientation: portrait)",

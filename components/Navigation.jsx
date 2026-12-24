@@ -280,7 +280,7 @@ export default function Navigation() {
     <>
       <header
         ref={navRef}
-        className={`nav nav--theme-${navTheme} ${scrolled ? 'nav--scrolled' : ''}`}
+        className={`nav nav--theme-${navTheme} ${scrolled ? 'nav--scrolled' : ''} ${pathname === '/' && !scrolled ? 'nav--hero-top' : ''}`}
       >
         <div className="nav__inner">
           {/* Left: Primary Section Navigation Links */}

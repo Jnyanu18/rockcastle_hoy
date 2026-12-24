@@ -82,7 +82,6 @@ export default function Hero() {
       <HeroPlayCursor onPlay={() => setOpen(true)} />
       <button type="button" className="hero-scroll-cue" onClick={scrollDown} aria-label="Scroll down">
         <span className="hero-scroll-cue__mouse" aria-hidden="true"><i /></span>
-        <span className="hero-scroll-cue__label">Scroll</span>
       </button>
       <HeroVideoModal isOpen={open} onClose={close} videoSrc={videoSources.film || src} poster={poster}
         title="Rock Castle — Experiences Un-Ltd." />

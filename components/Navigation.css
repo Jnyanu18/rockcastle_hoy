@@ -763,3 +763,14 @@
 }
 .contact-layer[aria-hidden="false"] aside { transform: translateX(0); }
 .contact-dismiss { width: 44px; height: 44px; position: absolute; top: 12px; right: 16px; font-size: 32px; }
+
+/* Home hero: the brand logo stays out of the navbar until the page is scrolled. */
+.nav--hero-top .nav__brand-center-anchor {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.nav__brand-center-anchor {
+  transition: opacity 0.35s ease;
+}
