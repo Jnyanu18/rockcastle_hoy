@@ -75,7 +75,8 @@ const PHOTO_FILL_IMG = {
   y: 52,
   width: 240,
   height: 238,
-  preserveAspectRatio: "xMidYMid slice",
+  /* Top-aligned so heads and faces stay inside the letter instead of being cropped from the top. */
+  preserveAspectRatio: "xMidYMin slice",
 };
 
 const PAGE_SIZE = 4;

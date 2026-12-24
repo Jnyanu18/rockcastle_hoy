@@ -45,12 +45,12 @@ export const initialData: SiteData = {
   categories: categories.map((item, i) => ({ ...item, order: i, status: "published" })),
   caseStudies: caseStudies.map((item, i) => ({ ...item, id: item.slug, order: i, status: "published" })),
   awards: [
-    "Gold - Brand Experience of the Year",
-    "Gold - Best Music Festival",
-    "Silver - Best Use of Storytelling",
-    "Bronze - Best PR/ Media Event of the Year",
-    "Bronze - Enhancing Brand Experience Through Space Design",
-  ].map((title, i) => ({ id: `award-${i + 1}`, year: "2025", title, order: i, status: "published" })),
+    { id: "award-1", year: "2025", title: "Best Luxury Brand Activation" },
+    { id: "award-2", year: "2024", title: "B2B Marketing Programme of the Year" },
+    { id: "award-3", year: "2024", title: "B2B Exhibition of the Year" },
+    { id: "award-4", year: "2025", title: "Innovative MICE Conference of the Year" },
+    { id: "award-5", year: "2025", title: "Best Employee Engagement Event of the Year" },
+  ].map((item, i) => ({ ...item, order: i, status: "published" })),
   logos: clients.logos.map((item, i) => ({ ...item, id: `logo-${i + 1}`, alt: `${item.name} logo`, order: i, status: "published" })),
   team: teamMembers.map((item, i) => ({ ...item, alt: `Portrait of ${item.name}`, order: i, status: "published" })),
 };

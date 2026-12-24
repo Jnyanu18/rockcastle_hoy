@@ -58,11 +58,14 @@
   flex-shrink: 0;
 }
 
-.aw-logo {
-  width: clamp(114px, 9.2vw, 136px);
-  height: auto;
+.aw-image {
+  height: clamp(150px, 13vw, 190px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
   margin-bottom: clamp(14px, 1.4vw, 20px);
+  user-select: none;
 }
 
 .aw-year {
@@ -107,8 +110,8 @@
     padding: 0 14px;
   }
 
-  .aw-logo {
-    width: 112px;
+  .aw-image {
+    height: 150px;
     margin-bottom: 12px;
   }
 }
