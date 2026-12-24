@@ -183,13 +183,8 @@ export default function Stats() {
         {/* SHOWCASE ROW: Phone + Stats (Matches Reference Image 2)                    */}
         {/* ========================================================================= */}
         <div className="hoy-showcase-row">
-          {/* Left Decorative Square Accent */}
-          <div className="hoy-showcase-col-decor-left hidden lg:flex">
-            <span
-              aria-hidden
-              className="h-2.5 w-2.5 bg-white rounded-[1px]"
-            />
-          </div>
+          {/* Left column kept empty so the phone stays in its grid position; the white square accent was removed. */}
+          <div className="hoy-showcase-col-decor-left hidden lg:flex" />
 
           {/* Phone Mockup Column */}
           <div className="hoy-showcase-col-phone">
