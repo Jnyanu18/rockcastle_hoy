@@ -46,7 +46,7 @@ export const siteSchema = z.object({
   about: z.object({ label: text(100), title: strings(200, 2), intro: text(3000), sub: strings(500, 2) }),
   featured: z.object({ showFilters: z.boolean(), expansion: z.number().min(0).max(2), intro: text(3000) }),
   fisheye,
-  videoSources: z.object({ desktop: requiredMedia, mobile: media, mobileQuery: text(200), poster: requiredMedia, mobilePoster: media, social: requiredMedia }),
+  videoSources: z.object({ desktop: requiredMedia, film: media, mobile: media, mobileQuery: text(200), poster: requiredMedia, mobilePoster: media, social: requiredMedia }),
   stats: z.object({ index: text(10), label: text(100), heading: text(3000), mobile: z.object({ label: text(200), body: text(2000) }), figures: z.array(z.object({ label: text(100), value: text(50) })).max(12) }),
   social: z.object({ linkedin: webUrl, instagram: webUrl, showInstagram: z.boolean() }),
   whatsappNumber: z.string().trim().max(16).refine(value => !value || /^\+?[1-9]\d{7,14}$/.test(value), "Use an international number with 8 to 15 digits."),

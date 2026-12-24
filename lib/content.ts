@@ -27,7 +27,8 @@ export const about = {
 };
 
 export const videoSources = {
-  desktop: "/rockcastle.mp4",
+  desktop: "/hero-animation.mp4",
+  film: "/rockcastle.mp4",
   mobile: "",
   mobileQuery: "(max-width: 767px) and (orientation: portrait)",
   poster: "/stills/mytrident-hall.jpg",
@@ -155,10 +156,10 @@ export const stats = {
       "In an attention-deficit world, you need experiences that captivate. We architect immersive, multi-sensory brand worlds that stop people in their tracks. Live, unfiltered, unforgettable.",
   },
   figures: [
-    { label: "Cities & Destinations", value: "25+" },
-    { label: "Mega Experiences", value: "500+" },
-    { label: "Audience Engaged", value: "2.5M+" },
-    { label: "Years of Experience", value: "15+" },
+    { label: "Events Executed", value: "2,500+" },
+    { label: "Clients", value: "70+" },
+    { label: "Smiles Created", value: "1 Million+" },
+    { label: "Years of Experience", value: "13" },
   ],
 };
 

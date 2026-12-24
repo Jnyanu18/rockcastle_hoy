@@ -50,14 +50,13 @@ export default function Hero() {
       <h1 className="sr-only">Rock Castle — Experiences Un-Ltd.</h1>
       <video ref={videoRef} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden
         className="absolute inset-0 h-full w-full object-cover" />
-      <div aria-hidden className="absolute inset-0 bg-black/45 pointer-events-none" />
-      <DotPattern variant="hero" />
+            <DotPattern variant="hero" />
       <HeroPlayCursor onPlay={() => setOpen(true)} />
       <button type="button" className="hero-scroll-cue" onClick={scrollDown} aria-label="Scroll down">
         <span className="hero-scroll-cue__mouse" aria-hidden="true"><i /></span>
         <span className="hero-scroll-cue__label">Scroll</span>
       </button>
-      <HeroVideoModal isOpen={open} onClose={close} videoSrc={src} poster={poster}
+      <HeroVideoModal isOpen={open} onClose={close} videoSrc={videoSources.film || src} poster={poster}
         title="Rock Castle — Experiences Un-Ltd." />
     </section>
   );
