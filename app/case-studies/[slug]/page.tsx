@@ -118,12 +118,6 @@ export default async function CaseStudyPage(props: Props) {
             </h1>
             <div className="study-hero-banner__meta">
               <span>{study.title} · {study.brand}</span>
-              <div className="study-hero-banner__actions">
-                <Link href="/#services" className="study-hero-banner__back">
-                  <span aria-hidden="true">←</span> Case Studies
-                </Link>
-                <span className="study-hero-banner__scroll" aria-hidden="true">Scroll to explore ↓</span>
-              </div>
             </div>
           </div>
         </section>

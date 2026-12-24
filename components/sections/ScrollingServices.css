@@ -109,6 +109,11 @@
 }
 
 /* Keep the drawing beside the copy and clear of the heading and rail. */
+/* Desktop: the book and plane sits to the right of the copy, as it did originally. */
+.servicesBlock .itemText__row {
+  display: block;
+}
+
 .servicesBlock .ss__art {
   position: absolute;
   bottom: 0;
@@ -513,16 +518,28 @@
   }
 
   .servicesBlock .itemText {
-    max-width: 440px;
+    max-width: clamp(440px, 56vw, 580px);
   }
 
-  /* Not enough room beside the copy: sit it centred under the text, large. */
+  /* Smaller screens: the drawing sits in the same row as the copy, scaled with the screen, so it never overlaps. */
+  .servicesBlock .itemText__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(10px, 2vw, 24px);
+  }
+
+  .servicesBlock .itemText__row p {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+  }
+
   .servicesBlock .ss__art {
-    position: absolute;
-    left: auto;
-    right: 0;
-    bottom: 0;
-    width: clamp(110px, 22vw, 220px);
+    position: static;
+    flex: 0 0 auto;
+    align-self: center;
+    width: clamp(110px, 19vw, 200px);
     margin: 0;
   }
 }
@@ -544,14 +561,21 @@
     padding: 0 16px;
   }
 
+  /* Phones: copy and drawing stack, both centred on the same line as the heading. */
+  .servicesBlock .itemText__row {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .servicesBlock .itemText__row p {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
   .servicesBlock .ss__art {
-    position: absolute;
-    left: auto;
-    right: 0;
-    bottom: 0;
-    transform: none;
-    width: clamp(90px, 28vw, 140px);
-    margin: 0;
+    align-self: center;
+    width: clamp(90px, 26vw, 130px);
     opacity: 0.8;
   }
 

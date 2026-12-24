@@ -163,7 +163,6 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
               <i className="dot" aria-hidden="true" />
             </span>
             <h2>{fisheye.label.title}</h2>
-            <span className="mono lab-caption">{fisheye.label.caption}</span>
           </div>
         </div>
       );
@@ -177,6 +176,7 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
         type="button"
         key={cell.key}
         className={`fc fc--photo${isActive ? " act" : ""}`}
+        data-cursor="view"
         data-i={photoIndex}
         aria-pressed={isActive}
         aria-label={`${item.category}: ${item.title}`}

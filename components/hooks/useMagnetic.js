@@ -22,6 +22,8 @@ export const DEFAULT_MAGNETIC_SELECTOR = [
   '.experience-btn',
   '.rx-head__arrow',
   '.arrowButton',
+  '.ss-slider-btn',
+  '.leadership__btn',
   '.ss__cta-btn',
   '.story-viewer__arrow',
   '.story-viewer__close',

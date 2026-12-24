@@ -464,12 +464,14 @@ export default function ScrollingServices({ items, id = "capabilities" }: Props)
                         </div>
 
                         <div className="itemText">
-                          <p>
-                            <SlideUpText split="words" inView once stagger={0.008} delay={0.02} threshold={0.04}>
-                              {item.desc}
-                            </SlideUpText>
-                          </p>
-                          {item.art && <BookPlaneDrawing className="ss__art is-in" />}
+                          <div className="itemText__row">
+                            <p>
+                              <SlideUpText split="words" inView once stagger={0.008} delay={0.02} threshold={0.04}>
+                                {item.desc}
+                              </SlideUpText>
+                            </p>
+                            {item.art && <BookPlaneDrawing className="ss__art is-in" />}
+                          </div>
                           {item.buttonText && item.link && (
                             <div className="buttonRow">
                               <Link href={item.link} data-magnetic className="ss__cta-btn">

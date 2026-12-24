@@ -219,43 +219,105 @@ const realCaseStudies: CaseStudy[] = [
   },
 ];
 
-// Demo entries so the case-study slider can be reviewed with 7 cards.
-// Replace the copy, images and names (or remove them in the admin) when real work is ready.
-const demoStudy = (n: number, title: string, tagline: string, hero: Photo, gallery: Photo[]): CaseStudy => ({
-  slug: `demo-case-study-${n}`,
-  brand: `Demo Brand ${String(n).padStart(2, "0")}`,
-  title,
-  heroTagline: tagline,
-  heroImage: hero,
-  briefHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-  introduction: "What did the client need to achieve?",
-  brief: "Demo case study. Replace this text with the client brief.",
-  assignment: "Demo assignment.",
-  conceptHeading: "One clear concept.\nA consistent creative expression.",
-  strategy: "Demo strategy. Replace this text with how the idea was shaped.",
-  behindHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-  execution: "Demo execution. Replace this text with how the experience was delivered.",
-  crafting: "Demo crafting notes.",
-  craftingImages: gallery.slice(0, 3),
-  production: "Demo production notes.",
-  productionImages: gallery.slice(0, 3),
-  onGround: "Demo on-ground notes.",
-  onGroundImages: gallery.slice(0, 3),
-  challenges: "Demo challenges.",
-  challengeImages: gallery.slice(0, 3),
-  outcomeHeading: "The experience is the story.\nThe evidence completes it.",
-  results: "Demo results.",
-  outcomeReach: "Demo reach.",
-  outcomeEngagement: "Demo engagement.",
-  outcomeBusiness: "Demo business impact.",
-  galleryImages: gallery,
+// Real case studies supplied as Word documents. Images are in public/case-studies/<folder>/NN.jpg.
+const docPhoto = (folder: string, n: number, width: number, height: number, alt: string): Photo => ({
+  src: `/case-studies/${folder}/${String(n).padStart(2, "0")}.jpg`, alt, width, height,
 });
 
-const demoCaseStudies: CaseStudy[] = [
-  demoStudy(4, "Product Launch Evening", "Every reveal.", photo("cover-2", "Corporate event pavilion"), [photo("cover-2", "Corporate event pavilion"), lights, sound]),
-  demoStudy(5, "Leadership Summit", "Every idea, on stage.", lights, [lights, photo("cover-4", "Festival stage lighting"), sound]),
-  demoStudy(6, "City Roadshow Activation", "Every street, a stage.", photo("cover-3", "Immersive brand pavilion"), [photo("cover-3", "Immersive brand pavilion"), bikes, confetti]),
-  demoStudy(7, "Awards Night", "Every moment, celebrated.", confetti, [confetti, lights, sound]),
-];
+const slamBook = "slam-book-travel";
+const slamBookStudy: CaseStudy = {
+  slug: "order-a-country-slam-book",
+  brand: "Order A Country 2.0",
+  title: "Travel Slambook",
+  heroTagline: "A Larger-than-Life Travel Slambook Experience",
+  heroImage: docPhoto(slamBook, 5, 1600, 900, "Order A Country 2.0 travel slambook installation"),
+  briefHeading: "Create an engaging retail activation.",
+  brief: "Invite consumers to share their travel aspirations through an interactive slambook.",
+  assignment: "Retail activation and installation.",
+  conceptHeading: "From a Blank Page to a Collective Story",
+  strategy: "A larger-than-life slambook transformed individual travel dreams into a shared visual installation. Consumers in Gurugram were invited to describe what travel meant to them and name their ultimate dream country. Destination-inspired illustrations, branded panels and a registration point created a cohesive retail experience. Each response card added another personal expression to the growing display.",
+  behindHeading: "Designed for participation.",
+  execution: "Developed a giant slambook concept centred on travel aspirations. Created a destination-inspired visual language with illustrations and branded graphics. Designed a simple response journey so each contribution became part of the display.",
+  crafting: "Created custom book-style panels on a raised display base. Used blue framing, spotlights and branded signage to define the installation. Added a dedicated registration stand to complement the display.",
+  craftingImages: [docPhoto(slamBook, 2, 1048, 1280, "Order A Country 2.0 book-style display panel"), docPhoto(slamBook, 3, 950, 1280, "Order A Country 2.0 book-style display panel"), docPhoto(slamBook, 4, 1045, 1280, "Order A Country 2.0 book-style display panel")],
+  challenges: "Integrate a large installation into an active retail environment. Keep participation simple and organise response-card placement. Maintain visual appeal as contributions accumulate.",
+  challengeImages: [docPhoto(slamBook, 9, 1050, 1280, "Order A Country 2.0 response cards"), docPhoto(slamBook, 10, 900, 1600, "Order A Country 2.0 response cards"), docPhoto(slamBook, 11, 1600, 900, "Order A Country 2.0 response cards")],
+  outcomeHeading: "28,416 personal expressions.",
+  results: "The installation brought together 28,416 personal expressions, creating a tangible record of consumer travel dreams.",
+  outcomeReach: "28,416 personal expressions collected.",
+  outcomeEngagement: "Two simple prompts captured individual travel aspirations.",
+  outcomeBusiness: "Showcased as India’s Largest Slam Book Installation.",
+  galleryImages: [
+    docPhoto(slamBook, 5, 1600, 900, "Order A Country 2.0 installation gallery"),
+    docPhoto(slamBook, 6, 1600, 900, "Order A Country 2.0 installation gallery"),
+    docPhoto(slamBook, 7, 1600, 900, "Order A Country 2.0 installation gallery"),
+    docPhoto(slamBook, 12, 1600, 900, "Order A Country 2.0 installation gallery"),
+    docPhoto(slamBook, 13, 1600, 900, "Order A Country 2.0 installation gallery"),
+    docPhoto(slamBook, 14, 1600, 900, "Order A Country 2.0 installation gallery"),
+  ],
+};
 
-export const caseStudies: CaseStudy[] = [...realCaseStudies, ...demoCaseStudies];
+const bharat = "bharat-tex-2026";
+const bharatStudy: CaseStudy = {
+  slug: "trident-bharat-tex-2026",
+  brand: "Trident Group",
+  title: "Beyond Textiles",
+  heroTagline: "An Immersive Lifestyle Experience",
+  heroImage: docPhoto(bharat, 1, 992, 558, "Trident Group stall at Bharat Tex 2026"),
+  briefHeading: "A premium lifestyle showcase.",
+  brief: "Designed as a premium lifestyle showcase, the Trident Group stall at Bharat Tex 2026 transformed textile presentation into an immersive design experience. The concept brought together diverse interior aesthetics, curated product displays and bespoke installations to showcase textiles through real-life lifestyle settings.",
+  assignment: "Exhibition design and bespoke installations.",
+  conceptHeading: "Five distinctive lifestyle zones.",
+  strategy: "The Expressionist: Artistic, contemporary and statement-driven interiors. The Maximalist: Rich Indian heritage, brass artefacts and layered décor. The Minimalist: Clean aesthetics, natural textures and understated elegance. The Signature Lover: European-inspired styling with premium decorative elements. The Practical One: Functional displays highlighting everyday textile applications.",
+  behindHeading: "From entrance to every detail.",
+  execution: "From a nature-inspired entrance façade and bespoke reception areas to detailed lifestyle installations, furniture, lighting and curated props, every element was designed to create a cohesive brand experience.",
+  outcomeHeading: "A thoughtfully designed exhibition experience.",
+  results: "Textiles positioned beyond products, as an integral part of modern living, personal style and lifestyle expression.",
+  outcomeReach: "Platinum Partner presence at Bharat Tex 2026.",
+  outcomeEngagement: "Five individually curated lifestyle zones.",
+  outcomeBusiness: "Integrated textile and lifestyle product displays.",
+  galleryImages: [
+    docPhoto(bharat, 1, 992, 558, "Trident Group stall at Bharat Tex 2026"),
+    docPhoto(bharat, 2, 992, 558, "Trident Group stall at Bharat Tex 2026"),
+    docPhoto(bharat, 3, 992, 558, "Trident Group stall at Bharat Tex 2026"),
+    docPhoto(bharat, 4, 871, 490, "Trident Group stall at Bharat Tex 2026"),
+    docPhoto(bharat, 5, 948, 438, "Trident Group stall at Bharat Tex 2026"),
+    docPhoto(bharat, 6, 875, 404, "Trident Group stall at Bharat Tex 2026"),
+  ],
+};
+
+const sip = "sip-of-luxury-3";
+const sipStudy: CaseStudy = {
+  slug: "sip-of-luxury-3",
+  brand: "Sip of Luxury",
+  title: "Sip of Luxury 3.0",
+  heroTagline: "The Gift of Premium Experiences",
+  heroImage: docPhoto(sip, 4, 960, 1280, "Sip of Luxury 3.0 retail activation"),
+  briefHeading: "A premium liquor retail activation across selected outlets.",
+  introduction: "The 2026 campaign introduces a structured Gift with Purchase (GWP) strategy with purchase slabs of ₹25,000, ₹50,000 and ₹1 lakh, offering premium gifts from Mokobara and Da Milano. The campaign will also feature a mega gratification of a 4-day cruise experience for a Holi Party.",
+  brief: "The activation will focus on selected retail outlets, supported by trained manpower, premium in-store installations and seamless execution to drive consumer engagement, premium purchases and brand visibility.",
+  assignment: "Luxury retail activation, gifting programme and in-store installations.",
+  conceptHeading: "A Celebration of Luxury – The Gift of Premium Experiences",
+  strategy: "The concept revolves around transforming selected liquor retail outlets into premium luxury destinations, where shopping becomes an exclusive and rewarding experience. The execution follows a Luxury Retail Takeover approach, combining sophisticated black-and-gold visual aesthetics, statement-making product installations, premium shelf branding and experiential displays that immediately capture consumer attention.",
+  behindHeading: "Luxury installations, trained teams.",
+  execution: "Developed a premium luxury retail activation concept focused on an aspirational shopping and gifting experience. Created thematic installation directions using black-and-gold aesthetics. Explored 3D product display concepts, including statement bottle installations. Designed premium in-store branding, including illuminated shelf branding, shelf danglers and product display units. Integrated the GWP strategy into retail communication to highlight purchase slabs and premium gifting rewards.",
+  crafting: "Developing premium retail installation concepts featuring bespoke 3D structures and product display units. Incorporated illuminated branding elements, premium shelf displays and branded shelf danglers. Proposed premium finishes with a black-and-gold visual language, with clean detailing and structured product placement.",
+  craftingImages: [docPhoto(sip, 1, 514, 687, "Sip of Luxury 3.0 retail installation"), docPhoto(sip, 2, 510, 680, "Sip of Luxury 3.0 retail installation"), docPhoto(sip, 3, 569, 759, "Sip of Luxury 3.0 retail installation")],
+  production: "Luxury Visual Experience: premium installations, illuminated displays, branded shelves and thematic retail décor. The Art of Gifting: a tier-based gifting programme offering aspirational rewards from Mokobara and Da Milano against qualifying purchases. Beyond the Purchase: a mega gratification of a four-day cruise experience.",
+  productionImages: [docPhoto(sip, 2, 510, 680, "Sip of Luxury 3.0 retail installation"), docPhoto(sip, 4, 960, 1280, "Sip of Luxury 3.0 retail installation")],
+  challenges: "Creating a consistent premium experience across multiple retail outlets. Developing visually impactful installations within retail environments. Ensuring trained manpower and seamless on-ground execution. Encouraging higher purchase values through tier-based gifting and mega gratification.",
+  challengeImages: [docPhoto(sip, 1, 514, 687, "Sip of Luxury 3.0 retail installation"), docPhoto(sip, 3, 569, 759, "Sip of Luxury 3.0 retail installation")],
+  outcomeHeading: "Routine purchases became premium brand experiences.",
+  results: "Sip of Luxury 3.0 aimed to transform routine retail purchases into premium brand experiences, strengthening consumer engagement, luxury perception and purchase aspiration.",
+  outcomeReach: "Premium installations and trained promoters across selected outlets.",
+  outcomeEngagement: "Tier-based gifting from Mokobara and Da Milano against qualifying purchases.",
+  outcomeBusiness: "A four-day cruise experience as the mega gratification.",
+  galleryImages: [
+    docPhoto(sip, 1, 514, 687, "Sip of Luxury 3.0 retail installation"),
+    docPhoto(sip, 2, 510, 680, "Sip of Luxury 3.0 retail installation"),
+    docPhoto(sip, 3, 569, 759, "Sip of Luxury 3.0 retail installation"),
+    docPhoto(sip, 4, 960, 1280, "Sip of Luxury 3.0 retail installation"),
+  ],
+};
+
+export const caseStudies: CaseStudy[] = [...realCaseStudies, slamBookStudy, bharatStudy, sipStudy];

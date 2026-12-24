@@ -38,19 +38,31 @@ export default function StageLineAnimation({ className = "", centered = false }:
     const sub = section?.querySelector<HTMLElement>(".rcf-who__sub");
     if (!wrap || !section || !sub) return;
     const GAP = 22;
-    const svg = wrap.querySelector<SVGElement>(".stage-svg");
+    const svg = wrap.querySelector<SVGSVGElement>(".stage-svg");
+    const ink = wrap.querySelector<SVGGraphicsElement>(".stage-ink");
     const place = () => {
-      if (window.innerWidth <= 900 || !svg) {
+      if (window.innerWidth <= 900 || !svg || !ink) {
+        wrap.style.top = "";
         wrap.style.bottom = "";
         section.style.paddingBottom = "";
         return;
       }
       const line = parseFloat(getComputedStyle(sub).lineHeight) || 22;
-      const stageH = svg.getBoundingClientRect().height;
-      const artY = svg.querySelector<SVGGraphicsElement>(".stage-ink")?.getBBox().y ?? 0;
-      const artTopOffset = artY * stageH / 650;
-      wrap.style.bottom = `${GAP}px`;
-      section.style.paddingBottom = `${Math.max(GAP, stageH - artTopOffset - line + GAP)}px`;
+      // Measure with the wrapper at the top, then move it so the visible top of the stage meets the last text line.
+      wrap.style.bottom = "auto";
+      wrap.style.top = "0px";
+      const s = section.getBoundingClientRect();
+      const r = sub.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      const sr = svg.getBoundingClientRect();
+      const bb = ink.getBBox();
+      // viewBox is 1514 x 650 with "meet" and xMidYMax: scaled, then bottom-aligned inside the svg box.
+      const scale = Math.min(sr.width / 1514, sr.height / 650);
+      const inkTop = bb.y * scale + (sr.height - 650 * scale);
+      const svgOffset = sr.top - w.top;
+      const lineTop = r.bottom - line - s.top;
+      wrap.style.top = `${lineTop - inkTop - svgOffset}px`;
+      section.style.paddingBottom = `${Math.max(GAP, sr.height - inkTop + GAP - line)}px`;
     };
     place();
     const ro = new ResizeObserver(place);
