@@ -105,21 +105,30 @@ export default function BriefForm({ className = "", compact = false, active = tr
     ...extra,
   });
 
+  const placeholders: Record<string, string> = {
+    name: "Your full name",
+    company: "Your company or brand",
+    email: "you@company.com",
+    phone: "+91 98102 22642",
+    message: "Share a quick line about your event, activation, timeline, or brief.",
+  };
+
   const renderField = ({ name, label, type, required, max, auto }: (typeof fields)[number]) => (
     <div className={`brief-field${type === "textarea" ? " contact-field-full" : ""}`} key={name}>
       {type === "textarea" ? (
         <div className="brief-label-row">
-          <label htmlFor={`${id}-${name}`}>{label}{required && " *"}</label>
+          <label htmlFor={`${id}-${name}`}>{label}{required && "*"}</label>
           <span className="brief-char-count">{messageCount} / {max}</span>
         </div>
       ) : (
-        <label htmlFor={`${id}-${name}`}>{label}{required && " *"}</label>
+        <label htmlFor={`${id}-${name}`}>{label}{required && "*"}</label>
       )}
       {type === "textarea" ? (
         <textarea
           {...fieldProps(name, { required })}
-          rows={compact ? 3 : 4}
+          rows={compact ? 3 : 3}
           maxLength={max}
+          placeholder={placeholders[name]}
           onChange={e => { setMessageCount(e.target.value.length); clearError(name); }}
         />
       ) : (
@@ -128,6 +137,7 @@ export default function BriefForm({ className = "", compact = false, active = tr
           type={type}
           autoComplete={auto}
           maxLength={max}
+          placeholder={placeholders[name]}
           onChange={() => clearError(name)}
         />
       )}
@@ -185,23 +195,50 @@ export default function BriefForm({ className = "", compact = false, active = tr
     <section id="brief" className={`contact-shell study-band--peach ${className}`}>
       <DotPattern variant="peach" />
       <div className="contact-wrap">
-        <header className="contact-masthead">
-          <div className="contact-masthead__top">
+        <div className="contact-split">
+          <header className="contact-intro">
             <div className="contact-masthead__meta">
               <span className="contact-eyebrow">{contact.label}<i /></span>
               <span className="contact-index">[ {contact.index} ]</span>
             </div>
-          </div>
 
-          <div className="contact-masthead__titles">
             <Heading id={`${id}-heading`} className="contact-masthead__h1">
               Let’s turn your brief into an unforgettable experience.
             </Heading>
-            <p className="contact-masthead__lead">An experiential partner with architectural vision, speed and unyielding scale.</p>
-          </div>
-        </header>
+            <p className="contact-masthead__lead">
+              An experiential partner with architectural vision, speed and unyielding scale.
+            </p>
 
-        <div className="contact-split contact-split--single">
+            {/* Brand-matched sculptural orange ribbon accent */}
+            <div className="contact-sculpture" aria-hidden="true">
+              <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg" className="contact-sculpture__svg">
+                <defs>
+                  <linearGradient id="rc-ribbon-a" x1="40" y1="20" x2="310" y2="210" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#ffb37b" />
+                    <stop offset="45%" stopColor="#ee7d2e" />
+                    <stop offset="100%" stopColor="#b84a0b" />
+                  </linearGradient>
+                  <radialGradient id="rc-ribbon-spec" cx="38%" cy="32%" r="60%">
+                    <stop offset="0%" stopColor="#ffe5d0" stopOpacity="0.85" />
+                    <stop offset="45%" stopColor="#ee7d2e" stopOpacity="0.15" />
+                    <stop offset="100%" stopColor="#9d3c06" stopOpacity="0" />
+                  </radialGradient>
+                  <filter id="rc-ribbon-shadow" x="-15%" y="-15%" width="135%" height="145%">
+                    <feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#8a3808" floodOpacity="0.22" />
+                  </filter>
+                </defs>
+                <g filter="url(#rc-ribbon-shadow)" transform="rotate(-14 180 120)">
+                  <rect x="44" y="48" width="96" height="142" rx="48" fill="url(#rc-ribbon-a)" />
+                  <rect x="132" y="34" width="96" height="156" rx="48" fill="url(#rc-ribbon-a)" />
+                  <rect x="220" y="52" width="96" height="142" rx="48" fill="url(#rc-ribbon-a)" />
+                  <rect x="44" y="48" width="96" height="142" rx="48" fill="url(#rc-ribbon-spec)" />
+                  <rect x="132" y="34" width="96" height="156" rx="48" fill="url(#rc-ribbon-spec)" />
+                  <rect x="220" y="52" width="96" height="142" rx="48" fill="url(#rc-ribbon-spec)" />
+                </g>
+              </svg>
+            </div>
+          </header>
+
           <div className="contact-sheet">
             <form onSubmit={submit} noValidate aria-labelledby={`${id}-heading`} aria-busy={busy} className="contact-form">
               <input name="website" autoComplete="off" tabIndex={-1} aria-hidden className="brief-trap" />
@@ -219,6 +256,10 @@ export default function BriefForm({ className = "", compact = false, active = tr
                 >
                   {busy ? "Sending…" : "Send enquiry ↗"}
                 </button>
+                <p className="contact-submit-note">
+                  We reply within one business day, or reach us at{" "}
+                  <a href={`mailto:${email}`}>{email}</a>.
+                </p>
               </div>
 
               <div role="status" className="contact-status-region">{statusMessages}</div>
