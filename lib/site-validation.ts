@@ -18,17 +18,19 @@ const aliases = z.array(slug).max(30).optional();
 const category = z.object({ ...common, slug: z.union([z.literal(""), slug]), aliases, title: draftText(150), shortDescription: draftText(1000), services: draftText(1000), coverImage: photo, galleryImages: z.array(photo).max(30), displayOrder: z.number().int().min(0).max(10000) });
 const study = z.object({
   ...common, slug: z.union([z.literal(""), slug]), aliases, brand: draftText(150), title: draftText(150),
-  heroTagline: optionalText(200), heroImage: photo,
+  heroHeading: optionalText(200), heroTagline: optionalText(200), heroImage: photo, heroFocal: optionalText(60), cardImage: photo.optional(),
   briefHeading: optionalText(200), introduction: optionalText(), brief: optionalText(),
   conceptHeading: optionalText(300), assignment: optionalText(),
   challenges: optionalText(), challengeImages: z.array(photo).max(12).optional(),
   strategy: optionalText(),
   behindHeading: optionalText(200), execution: optionalText(),
-  crafting: optionalText(), craftingImages: z.array(photo).max(12).optional(),
+  craftingLabel: optionalText(100), crafting: optionalText(), craftingImages: z.array(photo).max(12).optional(),
   production: optionalText(), productionImages: z.array(photo).max(12).optional(),
   onGround: optionalText(), onGroundImages: z.array(photo).max(12).optional(),
-  outcomeHeading: optionalText(300), results: optionalText(),
+  outcomeLabel: optionalText(100), outcomeHeading: optionalText(300), results: optionalText(),
   outcomeReach: optionalText(600), outcomeEngagement: optionalText(600), outcomeBusiness: optionalText(600),
+  outcomeMetrics: z.array(z.object({ value: draftText(50), label: draftText(200) })).max(6).optional(),
+  highlightCaptions: z.array(z.object({ title: draftText(150), subtitle: draftText(400) })).max(40).optional(),
   galleryImages: z.array(photo).max(40).optional(), video: media.optional(),
 });
 const award = z.object({ ...common, year: draftText(20), title: draftText(200) });
@@ -77,6 +79,7 @@ export function validateSiteData(input: unknown): SiteData {
   for (const item of parsed.caseStudies.filter(x => x.status === "published")) {
     if (!item.slug || !item.brand || !item.title) throw new Error("Published case studies need a slug, brand and title.");
     checkPhoto(item.heroImage, item.title);
+    if (item.cardImage?.src) checkPhoto(item.cardImage, item.title);
     for (const photos of [item.galleryImages, item.craftingImages, item.productionImages, item.onGroundImages, item.challengeImages]) {
       (photos ?? []).forEach(photo => checkPhoto(photo, item.title));
     }

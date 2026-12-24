@@ -3,6 +3,28 @@
   height: 100dvh;
 }
 
+/* Center logo writing animation: reduced by 60% (40% width) and screen-blended cleanly over hero film */
+.hero-center-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(220px, 40vw, 720px);
+  height: auto;
+  z-index: 15;
+  pointer-events: none;
+  user-select: none;
+  filter: invert(1) contrast(1.6) brightness(1.02);
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 640px) {
+  .hero-center-logo {
+    top: 44%;
+    width: min(70vw, 290px);
+  }
+}
+
 .hero-trigger {
   cursor: pointer;
 }

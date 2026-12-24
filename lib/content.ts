@@ -27,7 +27,7 @@ export const about = {
 };
 
 export const videoSources = {
-  desktop: "/hero-animation.mp4",
+  desktop: "/rockcastle.mp4",
   film: "/rockcastle.mp4",
   mobile: "",
   mobileQuery: "(max-width: 767px) and (orientation: portrait)",
@@ -126,22 +126,22 @@ export const works = {
 export const clients = {
   label: "Our clients",
   logos: [
-    { name: "TBC", src: "/clients/real-tbc-nu-mark.png" },
+    { name: "TBC", src: "/clients/numero-uno.png" },
     { name: "Adani Realty", src: "/clients/real-adani-realty.png" },
     { name: "BMW", src: "/clients/real-bmw-mark.png" },
-    { name: "Brookfield Properties", src: "/clients/real-brookfield-properties-mark.png" },
+    { name: "Brookfield Properties", src: "/clients/brookfield-properties.png" },
     { name: "Cult.fit", src: "/clients/real-cult-fit.png" },
     { name: "Firefox Bikes", src: "/clients/real-firefox-bikes.png" },
-    { name: "Hindustan Times", src: "/clients/real-hindustan-times-mark.png" },
+    { name: "Hindustan Times", src: "/clients/real-ht-mark.png" },
     { name: "Samsung", src: "/clients/real-samsung.png" },
     { name: "SBI Card", src: "/clients/real-sbi-card.png" },
-    { name: "The Times of India", src: "/clients/real-toi-mark.png" },
+    { name: "The Times of India", src: "/clients/toi.png" },
     { name: "Candor TechSpace", src: "/clients/real-candor-techspace.png" },
     { name: "Indo-Count", src: "/clients/real-indo-count-mark.png" },
     { name: "Jaguar", src: "/clients/real-jaguar.webp" },
     { name: "M3M", src: "/clients/real-m3m-mark.png" },
     { name: "Noise", src: "/clients/real-noise.png" },
-    { name: "Quaker", src: "/clients/real-quaker-mark.png" },
+    { name: "Quaker", src: "/clients/quaker.png" },
   ],
 };
 

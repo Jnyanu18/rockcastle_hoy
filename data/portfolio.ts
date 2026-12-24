@@ -25,7 +25,6 @@ const rooms = still("mytrident-rooms", "Home furnishings arranged inside pink ar
 const design = still("mytrident-design", "A bedroom display framed by illustrated trees");
 const crew = still("crew", "Production team at work inside the venue", true);
 const craft = still("craft", "A stage builder marking a panel by hand", true);
-const build = still("build", "Crew installing the exhibition structure", true);
 
 export type Category = {
   id: string;
@@ -98,8 +97,11 @@ export type CaseStudy = {
   slug: string;
   brand: string;
   title: string;
+  heroHeading?: string;
   heroTagline?: string;
   heroImage: Photo;
+  heroFocal?: string;
+  cardImage?: Photo;
   briefHeading?: string;
   introduction?: string;
   brief?: string;
@@ -110,114 +112,24 @@ export type CaseStudy = {
   strategy?: string;
   behindHeading?: string;
   execution?: string;
+  craftingLabel?: string;
   crafting?: string;
   craftingImages?: Photo[];
   production?: string;
   productionImages?: Photo[];
   onGround?: string;
   onGroundImages?: Photo[];
+  outcomeLabel?: string;
   outcomeHeading?: string;
   results?: string;
   outcomeReach?: string;
   outcomeEngagement?: string;
   outcomeBusiness?: string;
+  outcomeMetrics?: { value: string; label: string }[];
+  highlightCaptions?: { title: string; subtitle: string }[];
   galleryImages?: Photo[];
   video?: string;
 };
-
-// Sources: the two supplied films and the existing Green Wheels story.
-// Do not publish placeholder client identities or unverified impact numbers.
-const realCaseStudies: CaseStudy[] = [
-  {
-    slug: "mytrident-home-furnishing-show",
-    brand: "myTrident",
-    title: "Home Furnishing Show",
-    heroTagline: "Every expression.",
-    heroImage: design,
-    briefHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    introduction: "What did the client need to achieve?",
-    brief: "Translate myTrident's home textile collections into an immersive walk-through showcase where visitors experience fabric, craftsmanship and room styling first-hand.",
-    assignment: "Event curation and spatial production.",
-    conceptHeading: "One clear concept.\nA consistent creative expression.",
-    strategy: "Visitors followed an illustrated cotton trail connecting tactile display plinths, arched room vignettes and suspended spatial media into a cohesive brand journey.",
-    behindHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    execution: "From entrance ribbon-cutting to bespoke room installations, every zone balanced architectural scale with approachable domestic warmth.",
-    crafting: "Document the concept, illustrated wall panels and textile display plinths crafted for the showcase.",
-    craftingImages: [design, display, opening],
-    production: "Spatial fabrication, arched room builds, custom lighting and suspended overhead media.",
-    productionImages: [rooms, hall, entrance],
-    onGround: "Entrance orchestration, guest flow management and live showcase operations across the exhibition floor.",
-    onGroundImages: [opening, hall, display],
-    challenges: "Maintaining consistent visual quality and unobstructed visitor flow across interconnected themed rooms.",
-    challengeImages: [entrance, rooms, design],
-    outcomeHeading: "The experience is the story.\nThe evidence completes it.",
-    results: "A cohesive exhibition journey uniting brand storytelling, product touchpoints and film documentation.",
-    outcomeReach: "Full-floor exhibition showcase spanning entrance corridor, plinth gallery and styled rooms.",
-    outcomeEngagement: "Guided walk-through format encouraging visitors to explore multiple room vignettes.",
-    outcomeBusiness: "Unified brand presentation for trade buyers, partners and show visitors.",
-    galleryImages: [opening, entrance, hall, rooms, display, design],
-    video: "/rockcastle.mp4",
-  },
-  {
-    slug: "green-wheels-bike-festival",
-    brand: "Green Wheels",
-    title: "Green Wheels Bike Festival",
-    heroTagline: "Every stride forward.",
-    heroImage: bikes,
-    briefHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    introduction: "What did the festival set out to build?",
-    brief: "A nationwide festival celebrating sustainable mobility with live entertainment, cycling zones and interactive brand arenas.",
-    assignment: "IP concept and turnkey live production.",
-    conceptHeading: "One clear concept.\nA movement built for the outdoors.",
-    strategy: "Bring riders, families and mobility partners together in an open-air festival ground uniting sport, music and brand engagement.",
-    behindHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    execution: "Engineered outdoor arenas, main-stage production and multi-zone brand pavilions built for continuous crowd movement.",
-    crafting: "Festival identity, rider paddock structures and modular outdoor staging zones.",
-    craftingImages: [bikes, photo("cover-4", "Festival stage lighting"), lights],
-    production: "Main stage audio, lighting trusses and outdoor power and safety infrastructure.",
-    productionImages: [lights, sound, confetti],
-    onGround: "Rider check-in, crowd coordination, live show-calling and partner zone operations.",
-    onGroundImages: [confetti, bikes, sound],
-    challenges: "Coordinating high-energy live entertainment alongside active cycling arenas in an open-air venue.",
-    challengeImages: [photo("cover-4", "Festival audience"), lights, bikes],
-    outcomeHeading: "The experience is the story.\nThe evidence completes it.",
-    results: "An owned mobility festival IP pairing large-scale outdoor engagement with brand partner activations.",
-    outcomeReach: "Multi-zone outdoor festival grounds accommodating riders, spectators and partner pavilions.",
-    outcomeEngagement: "Continuous live programming linking cycling participation with main-stage performances.",
-    outcomeBusiness: "Turnkey festival IP built for recurring brand partnerships and regional editions.",
-    galleryImages: [bikes, lights, confetti, sound, photo("cover-4", "Festival main stage"), photo("cover-2", "Event pavilion structure")],
-  },
-  {
-    slug: "rock-castle-13th-anniversary",
-    brand: "Rock Castle",
-    title: "13th Anniversary",
-    heroTagline: "Every build remembered.",
-    heroImage: craft,
-    briefHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    introduction: "What story did we want to tell?",
-    brief: "Capture thirteen years of spatial design, workshop craftsmanship and on-ground execution through the people behind every build.",
-    assignment: "Behind-the-scenes documentation and milestone film.",
-    conceptHeading: "One clear concept.\nHonouring the hands behind the stage.",
-    strategy: "Turn the camera toward the workshop floor, carpenters, riggers and show callers who transform blueprints into live environments.",
-    behindHeading: "WE TURN IDEAS\nINTO EXPERIENCES.",
-    execution: "Behind the scenes with the production crew, from raw timber fabrication in the workshop to final cues on the exhibition floor.",
-    crafting: "Hand-marked scenic panels, structural timber framing and custom workshop detailing.",
-    craftingImages: [craft, build, crew],
-    production: "Load-in logistics, stage assembly and technical checks ahead of show opening.",
-    productionImages: [build, sound, lights],
-    onGround: "Crew coordination across carpentry, rigging, AV cueing and live floor readiness.",
-    onGroundImages: [crew, craft, confetti],
-    challenges: "Documenting real build progress in active workshop and venue zones without interrupting production schedules.",
-    challengeImages: [build, crew, craft],
-    outcomeHeading: "The experience is the story.\nThe evidence completes it.",
-    results: "A milestone showcase spotlighting Rock Castle's in-house fabrication and execution culture.",
-    outcomeReach: "Workshop-to-venue documentation covering fabrication, load-in and live show delivery.",
-    outcomeEngagement: "First-person crew perspective showcasing real craft behind experiential builds.",
-    outcomeBusiness: "Strengthened brand trust by highlighting in-house engineering and production capability.",
-    galleryImages: [crew, build, craft, sound, lights, confetti],
-    video: "/video1.mp4",
-  },
-];
 
 // Real case studies supplied as Word documents. Images are in public/case-studies/<folder>/NN.jpg.
 const docPhoto = (folder: string, n: number, width: number, height: number, alt: string): Photo => ({
@@ -320,4 +232,107 @@ const sipStudy: CaseStudy = {
   ],
 };
 
-export const caseStudies: CaseStudy[] = [...realCaseStudies, slamBookStudy, bharatStudy, sipStudy];
+const jameson = "jameson-bluorng";
+const jamesonStudy: CaseStudy = {
+  slug: "jameson-bluorng",
+  brand: "Jameson × BLUORNG",
+  title: "Larger Than Life",
+  heroHeading: "Some collaborations\nare larger than life.",
+  heroImage: {
+    src: `/case-studies/${jameson}/hero.jpg`,
+    alt: "16-ft Jameson × BLUORNG installation outside Daily Dose",
+    width: 1899,
+    height: 479,
+  },
+  heroFocal: "72% 40%",
+  cardImage: {
+    src: `/case-studies/${jameson}/01.png`,
+    alt: "16-ft Jameson × BLUORNG installation outside Daily Dose",
+    width: 594,
+    height: 594,
+  },
+  briefHeading: "Two brands,\nOne larger than life ambition....",
+  brief:
+    "Jameson wanted to move beyond conventional retail activations and create one monumental installation instead of multiple smaller setups. The objective was to bring its collaboration with BLUORNG to life through a bold visual statement that connected brand identity, streetwear culture and consumer experiences.",
+  assignment: "Monumental retail installation and brand activation.",
+  conceptHeading: "An iconic letter. A whole new identity.",
+  strategy:
+    "We reimagined Jameson's iconic 'J' as a towering 16-ft installation, dressed in BLUORNG's signature wear and cap. A striking intersection of two brand identities, designed to turn a retail space into a cultural conversation.",
+  highlightCaptions: [
+    {
+      title: "Larger Than Life",
+      subtitle: "A 16-ft statement celebrating two distinct brand identities.",
+    },
+    {
+      title: "Culture Meets Creativity",
+      subtitle: "Jameson's iconic identity reimagined through BLUORNG's streetwear culture.",
+    },
+    {
+      title: "A Record-Breaking Milestone",
+      subtitle: "An ambitious creative vision transformed into a record-worthy achievement.",
+    },
+    {
+      title: "Designed Beyond Convention",
+      subtitle: "Translating a bold creative vision into a meticulously detailed structural design.",
+    },
+    {
+      title: "Engineering the Extraordinary",
+      subtitle: "Precision fabrication and production craftsmanship bringing an unconventional concept to life.",
+    },
+    {
+      title: "From Vision to Reality",
+      subtitle: "A seamless culmination of creativity, engineering and on-ground execution.",
+    },
+  ],
+  galleryImages: [
+    { src: `/case-studies/${jameson}/01.png`, alt: "16-ft Jameson × BLUORNG installation outside Daily Dose", width: 594, height: 594 },
+    { src: `/case-studies/${jameson}/02.png`, alt: "Close-up of BLUORNG × Jameson striped cap and collar", width: 594, height: 594 },
+    { src: `/case-studies/${jameson}/03.png`, alt: "Team with record plaques in front of the 16-ft installation", width: 594, height: 594 },
+    { src: `/case-studies/${jameson}/04.png`, alt: "Concept sketches, planning meeting and 3D wireframe render", width: 594, height: 594 },
+    { src: `/case-studies/${jameson}/05.png`, alt: "Workshop welding, stitching and close-up craftsmanship", width: 594, height: 594 },
+    { src: `/case-studies/${jameson}/06.png`, alt: "Illuminated nighttime Daily Dose storefront with glowing J installation", width: 594, height: 594 },
+  ],
+  behindHeading: "BOLD THINKING.\nSEAMLESS EXECUTION.",
+  execution:
+    "Bringing together two distinct brand identities through creative thinking, technical expertise and on-ground execution. From the first sketch to a 16-ft reality, every detail was designed to celebrate culture, creativity and connection.",
+  craftingLabel: "Creative",
+  crafting:
+    "Reimagining an iconic letter to celebrate culture, challenge conventions and create connections.",
+  craftingImages: [
+    { src: `/case-studies/${jameson}/07.png`, alt: "BLUORNG Jameson concept print study", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/08.png`, alt: "Design studio pencils, scissors and sketching tools", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/09.png`, alt: "Creative team planning session around the table", width: 541, height: 374 },
+  ],
+  production:
+    "Transforming an ambitious concept into a 16-ft reality through precision, craftsmanship and structural innovation.",
+  productionImages: [
+    { src: `/case-studies/${jameson}/10.png`, alt: "Craftsman focused closely on fabrication detailing", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/11.png`, alt: "Industrial sewing machine stitching giant custom apparel", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/12.png`, alt: "Welder assembling the steel internal frame of the J structure", width: 541, height: 374 },
+  ],
+  onGround:
+    "Bringing the collaboration to life through seamless coordination, interactive experiences and meaningful consumer engagement.",
+  onGroundImages: [
+    { src: `/case-studies/${jameson}/13.png`, alt: "Site technician inspecting striped BLUORNG Jameson garment fabric", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/14.png`, alt: "Nighttime crane rigging of the oversized shirt outside Daily Dose", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/15.png`, alt: "Crane lifting the oversized bucket hat onto the 16-ft J structure", width: 541, height: 374 },
+  ],
+  challenges:
+    "Turning a structurally challenging 16-ft freestanding 'J' into a larger-than-life brand statement without compromising stability, aesthetics or creative vision.",
+  challengeImages: [
+    { src: `/case-studies/${jameson}/16.png`, alt: "1x1 foot structural grid elevation for the 16-ft J", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/17.png`, alt: "Hand-drawn initial pencil concept of the J structure", width: 541, height: 374 },
+    { src: `/case-studies/${jameson}/03.png`, alt: "Completed 16-ft installation with the execution and brand teams", width: 594, height: 594 },
+  ],
+  outcomeLabel: "The impact",
+  outcomeHeading: "The installation made a statement.\nThe experience made it personal.",
+  results:
+    "More than an installation, it was a meeting point of brand identity, streetwear culture, creativity and human connection.",
+  outcomeMetrics: [
+    { value: "16 FT", label: "Iconic installation" },
+    { value: "2", label: "Distinct brand identities" },
+    { value: "1", label: "Bold creative vision" },
+  ],
+};
+
+export const caseStudies: CaseStudy[] = [jamesonStudy, slamBookStudy, bharatStudy, sipStudy];

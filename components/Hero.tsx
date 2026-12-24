@@ -10,10 +10,15 @@ import { useSiteData } from "@/components/SiteDataProvider";
 export default function Hero() {
   const { videoSources } = useSiteData();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const logoVideoRef = useRef<HTMLVideoElement>(null);
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const src = mobile === null ? undefined : (mobile && videoSources.mobile) || videoSources.desktop;
+  const desktopFilm =
+    videoSources.desktop && videoSources.desktop !== "/hero-animation.mp4"
+      ? videoSources.desktop
+      : videoSources.film || "/rockcastle.mp4";
+  const src = mobile === null ? undefined : (mobile && videoSources.mobile) || desktopFilm;
   const poster = (mobile && videoSources.mobilePoster) || videoSources.poster;
 
   useEffect(() => {
@@ -22,18 +27,29 @@ export default function Hero() {
     select();
     media.addEventListener("change", select);
     return () => media.removeEventListener("change", select);
-  }, []);
+  }, [videoSources.mobile, videoSources.mobileQuery]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !src || open || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const logoVideo = logoVideoRef.current;
+    if (!video || !src || open || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video?.pause();
+      logoVideo?.pause();
+      return;
+    }
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
+      if (entry.isIntersecting) {
+        video.play().catch(() => {});
+        logoVideo?.play().catch(() => {});
+      } else {
+        video.pause();
+        logoVideo?.pause();
+      }
     });
     observer.observe(video);
     return () => {
       video.pause();
+      logoVideo?.pause();
       observer.disconnect();
     };
   }, [open, src]);
@@ -48,9 +64,21 @@ export default function Hero() {
   return (
     <section id="home" className="sticky top-0 w-full overflow-hidden bg-ink text-canvas z-0">
       <h1 className="sr-only">Rock Castle — Experiences Un-Ltd.</h1>
-      <video ref={videoRef} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden
-        className="absolute inset-0 h-full w-full object-cover" />
-            <DotPattern variant="hero" />
+      <video ref={videoRef} src={src} poster={poster} autoPlay muted loop playsInline preload="metadata" aria-hidden
+        className="hero-video-kenburns absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden className="absolute inset-0 bg-black/45 pointer-events-none" />
+      <DotPattern variant="hero" />
+      <video
+        ref={logoVideoRef}
+        src="/hero-animation.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+        className="hero-center-logo"
+      />
       <HeroPlayCursor onPlay={() => setOpen(true)} />
       <button type="button" className="hero-scroll-cue" onClick={scrollDown} aria-label="Scroll down">
         <span className="hero-scroll-cue__mouse" aria-hidden="true"><i /></span>

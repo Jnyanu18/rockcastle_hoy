@@ -39,7 +39,7 @@ const LETTER_SLOTS: LetterSlot[] = [
       "M34 12 H143 Q244 12 244 101 Q244 161 190 182 L245 266 Q257 288 234 288 H183 Q168 288 161 275 L113 192 H94 V268 Q94 288 74 288 H34 Q14 288 14 268 V32 Q14 12 34 12 Z M94 75 V131 H133 Q165 131 165 102 Q165 75 133 75 Z",
     clipPath:
       "M34 12 H143 Q244 12 244 101 Q244 161 190 182 L245 266 Q257 288 234 288 H34 Q14 288 14 268 V32 Q14 12 34 12 Z",
-    img: shrink({ x: -3, y: 49, width: 266, height: 239, preserveAspectRatio: "xMidYMin slice" }, 0.92),
+    img: shrink({ x: 6, y: 50, width: 244, height: 238, preserveAspectRatio: "xMidYMin slice" }, 0.94),
   },
   {
     id: "rock-o",
@@ -49,7 +49,7 @@ const LETTER_SLOTS: LetterSlot[] = [
       "M 130 12 C 212 12, 248 56, 248 150 C 248 244, 212 288, 130 288 C 48 288, 12 244, 12 150 C 12 56, 48 12, 130 12 Z M 130 74 C 100 74, 86 98, 86 150 C 86 202, 100 226, 130 226 C 160 226, 174 202, 174 150 C 174 98, 160 74, 130 74 Z",
     clipPath:
       "M 130 12 C 212 12, 248 56, 248 150 C 248 244, 212 288, 130 288 C 48 288, 12 244, 12 150 C 12 56, 48 12, 130 12 Z",
-    img: shrink({ x: 15, y: 48, width: 240, height: 240, preserveAspectRatio: "xMidYMin slice" }, 0.92),
+    img: shrink({ x: 18, y: 50, width: 224, height: 238, preserveAspectRatio: "xMidYMin slice" }, 0.94),
   },
   {
     id: "rock-c",
@@ -57,8 +57,9 @@ const LETTER_SLOTS: LetterSlot[] = [
     color: "#f4a454",
     letterPath:
       "M 232 114 C 242 114, 246 106, 244 94 C 236 38, 194 12, 132 12 C 48 12, 12 58, 12 150 C 12 242, 48 288, 132 288 C 196 288, 238 260, 245 204 C 247 192, 242 184, 232 184 L 172 184 C 162 184, 158 190, 154 202 C 148 218, 138 224, 126 224 C 102 224, 92 200, 92 150 C 92 100, 102 76, 126 76 C 138 76, 148 82, 154 98 C 158 108, 162 114, 172 114 Z",
-    clipPath: "M0 0 H260 V150 H248 C248 242 198 288 132 288 C48 288 12 242 12 150 H0 Z",
-    img: shrink({ x: 13, y: 47, width: 217, height: 241, preserveAspectRatio: "xMidYMax meet" }, 0.92),
+    clipPath:
+      "M 132 12 C 194 12, 236 38, 244 94 C 246 106, 246 192, 245 204 C 238 260, 196 288, 132 288 C 48 288, 12 242, 12 150 C 12 58, 48 12, 132 12 Z",
+    img: shrink({ x: 18, y: 48, width: 224, height: 240, preserveAspectRatio: "xMidYMax meet" }, 0.94),
   },
   {
     id: "rock-k",
@@ -66,42 +67,39 @@ const LETTER_SLOTS: LetterSlot[] = [
     color: "#ee7d2e",
     letterPath:
       "M34 12 H73 Q93 12 93 32 V111 L164 24 Q173 12 189 12 H231 Q257 12 241 35 L157 141 L244 264 Q259 288 234 288 H186 Q170 288 162 275 L108 195 L93 213 V268 Q93 288 73 288 H34 Q14 288 14 268 V32 Q14 12 34 12 Z",
-    img: shrink({ x: -30, y: 100, width: 320, height: 188, preserveAspectRatio: "xMidYMax slice" }, 0.72),
+    clipPath:
+      "M34 12 H231 Q257 12 241 35 L157 141 L244 264 Q259 288 234 288 H34 Q14 288 14 268 V32 Q14 12 34 12 Z",
+    img: shrink({ x: 16, y: 48, width: 204, height: 240, preserveAspectRatio: "xMidYMax meet" }, 0.96),
   },
 ];
 
 const PAGE_SIZE = 4;
-const pad = (n: number) => String(n).padStart(2, "0");
 
-/* Fixed letter shape. Each page's portrait slides sideways inside a fixed frame, so the letters never move.
-   Cutout portraits keep their original size and position (slot.img) but are not clipped to the letter
-   shape; the frame is a little wider than the letter because the K picture is wider than the letter. */
+/* Fixed letter shape. Portraits slide inside the outer silhouette of each letter so nothing overflows outside R-O-C-K. */
 const SLIDE_DISTANCE = 70;
 
-const PORTRAIT_BOX = { x: 0, y: 46, width: 262, height: 254, preserveAspectRatio: "xMidYMax meet" };
+const PORTRAIT_BOX = { x: 18, y: 48, width: 224, height: 240, preserveAspectRatio: "xMidYMax meet" };
+const K_PORTRAIT_BOX = { x: 16, y: 48, width: 204, height: 240, preserveAspectRatio: "xMidYMax meet" };
 
 function LetterSvg({ slot, portraits, page }: { slot: LetterSlot; portraits: (TeamMember | undefined)[]; page: number }) {
-  const frameClipId = `clip-${slot.id}-frame`;
-  const letterClipId = `clip-${slot.id}-letter`;
+  const outerClipId = `clip-${slot.id}-outer`;
 
   return (
     <svg className="leadership__letter-svg" viewBox="0 0 260 300" aria-hidden>
       <defs>
-        <clipPath id={frameClipId}>
-          <rect x="-30" y="-40" width="320" height="340" />
-        </clipPath>
-        <clipPath id={letterClipId}>
-          <path d={slot.letterPath} />
+        <clipPath id={outerClipId}>
+          <path d={slot.clipPath || slot.letterPath} />
         </clipPath>
       </defs>
       <path className="leadership__letter-shape" d={slot.letterPath} fill={slot.color} fillRule="evenodd" />
       {portraits.map((member, pageIndex) => {
         if (!member) return null;
-        /* Every portrait uses the same frame and position as the approved cutouts; none is cut to the letter outline. */
-        /* Background-free portraits (*-portrait.png) are scaled to one common height and stand on the letter baseline. */
-        const imgBox = member.photo.endsWith("-portrait.png") ? PORTRAIT_BOX : slot.img;
+        /* Background-free portraits (*-portrait.png) stand flush on the y=288 letter baseline and stay clipped inside the letter silhouette. */
+        const imgBox = member.photo.endsWith("-portrait.png")
+          ? (slot.letter === "K" ? K_PORTRAIT_BOX : PORTRAIT_BOX)
+          : slot.img;
         return (
-          <g key={member.id} clipPath={`url(#${frameClipId})`}>
+          <g key={member.id} clipPath={`url(#${outerClipId})`}>
             <g
               className="leadership__portrait-layer"
               style={{ transform: `translateX(${(pageIndex - page) * SLIDE_DISTANCE}px)`, opacity: pageIndex === page ? 1 : 0 }}

@@ -79,7 +79,7 @@ export default async function CaseStudyPage(props: Props) {
   const highlights = study.galleryImages ?? [];
 
   const subBands = [
-    { label: "Crafting", text: study.crafting?.trim(), photos: study.craftingImages },
+    { label: study.craftingLabel?.trim() || "Crafting", text: study.crafting?.trim(), photos: study.craftingImages },
     { label: "Production", text: study.production?.trim(), photos: study.productionImages },
     { label: "On-ground", text: study.onGround?.trim(), photos: study.onGroundImages },
     { label: "The challenge", text: study.challenges?.trim(), photos: study.challengeImages },
@@ -93,8 +93,9 @@ export default async function CaseStudyPage(props: Props) {
     { title: "Engagement / adoption", body: study.outcomeEngagement?.trim() },
     { title: "Client / business outcome", body: study.outcomeBusiness?.trim() },
   ].filter(pillar => Boolean(pillar.body));
+  const outcomeMetrics = study.outcomeMetrics?.filter(m => m.value.trim() || m.label.trim()) ?? [];
 
-  const hasOutcome = Boolean(study.outcomeHeading?.trim() || study.results?.trim() || outcomePillars.length);
+  const hasOutcome = Boolean(study.outcomeHeading?.trim() || study.results?.trim() || outcomePillars.length || outcomeMetrics.length);
   const moreStudies = data.caseStudies.filter(item => item.slug !== study.slug).slice(0, 4);
 
   return (
@@ -107,17 +108,22 @@ export default async function CaseStudyPage(props: Props) {
             className={portraitHero ? "study-hero-banner__media study-hero-banner__media--portrait" : "study-hero-banner__media"}
             style={portraitHero ? ({ "--study-hero-image": `url(${study.heroImage.src})` } as CSSProperties) : undefined}
           >
-            <PortfolioImage image={study.heroImage} sizes="100vw" eager />
+            <PortfolioImage
+              image={study.heroImage}
+              sizes="100vw"
+              eager
+              style={study.heroFocal ? { objectPosition: study.heroFocal } : undefined}
+            />
           </div>
           <div className="study-hero-banner__scrim" aria-hidden="true" />
           <DotPattern variant="hero" />
           <div className="study-wrap study-hero-banner__inner">
             <h1>
-              {study.title}
-              {study.heroTagline?.trim() && <em>{study.heroTagline}</em>}
+              {study.heroHeading?.trim() || study.title}
+              {!study.heroHeading?.trim() && study.heroTagline?.trim() && <em>{study.heroTagline}</em>}
             </h1>
             <div className="study-hero-banner__meta">
-              <span>{study.title} · {study.brand}</span>
+              <span>{study.heroHeading?.trim() ? study.brand : `${study.title} · ${study.brand}`}</span>
             </div>
           </div>
         </section>
@@ -146,7 +152,7 @@ export default async function CaseStudyPage(props: Props) {
               <span className="study-eyebrow">Creative concept<i /></span>
               <div className="study-offset-block">
                 {study.conceptHeading?.trim() && <h2 className="study-editorial-heading">{study.conceptHeading}</h2>}
-                {study.strategy?.trim() && <p className="study-body-copy">{study.strategy}</p>}
+                {study.strategy?.trim() && <p className="study-body-copy study-body-copy--concept">{study.strategy}</p>}
               </div>
             </div>
           </section>
@@ -161,18 +167,31 @@ export default async function CaseStudyPage(props: Props) {
                 <span className="study-eyebrow">The project highlights<i /></span>
               </div>
               <div className="study-highlights-grid">
-                {highlights.map((image, index) => (
-                  <figure className="study-highlight-card" key={`${image.src}-${index}`}>
-                    <div className="study-highlight-card__media">
-                      <PortfolioImage
-                        image={image}
-                        sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 30vw"
-                      />
-                    </div>
-                    {image.alt && <figcaption className="study-highlight-card__caption">{image.alt}</figcaption>}
-                    <p className="study-highlight-card__tags">{study.brand} · {study.title}</p>
-                  </figure>
-                ))}
+                {highlights.map((image, index) => {
+                  const meta = study.highlightCaptions?.[index];
+                  return (
+                    <figure className="study-highlight-card" key={`${image.src}-${index}`}>
+                      <div className="study-highlight-card__media">
+                        <PortfolioImage
+                          image={image}
+                          sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 30vw"
+                        />
+                      </div>
+                      {meta ? (
+                        <>
+                          <figcaption className="study-highlight-card__caption">{meta.title}</figcaption>
+                          <div className="study-highlight-card__rule" aria-hidden="true" />
+                          <p className="study-highlight-card__tags">{meta.subtitle}</p>
+                        </>
+                      ) : (
+                        <>
+                          {image.alt && <figcaption className="study-highlight-card__caption">{image.alt}</figcaption>}
+                          <p className="study-highlight-card__tags">{study.brand} · {study.title}</p>
+                        </>
+                      )}
+                    </figure>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -215,14 +234,36 @@ export default async function CaseStudyPage(props: Props) {
               {hasOutcome && (
                 <div className="study-two-col">
                   <div className="study-two-col__eyebrow">
-                    <span className="study-eyebrow">The outcome<i /></span>
+                    <span className="study-eyebrow">{study.outcomeLabel?.trim() || "The outcome"}<i /></span>
                   </div>
                   <div>
-                    <h2 className="study-outcome-heading">
-                      {study.outcomeHeading?.trim() || "The experience is the story.\nThe evidence completes it."}
-                    </h2>
-                    {study.results?.trim() && <p className="study-body-copy">{study.results}</p>}
-                    {outcomePillars.length > 0 && (
+                    {(() => {
+                      const lines = (
+                        study.outcomeHeading?.trim() ||
+                        "The experience is the story.\nThe evidence completes it."
+                      ).split("\n");
+                      return (
+                        <h2 className="study-outcome-heading">
+                          {lines[0]}
+                          {lines[1] && <em>{lines.slice(1).join("\n")}</em>}
+                        </h2>
+                      );
+                    })()}
+                    {study.results?.trim() && (
+                      <p className={`study-body-copy${outcomeMetrics.length > 0 ? " study-body-copy--impact" : ""}`}>
+                        {study.results}
+                      </p>
+                    )}
+                    {outcomeMetrics.length > 0 ? (
+                      <div className="study-outcome-grid study-outcome-grid--metrics">
+                        {outcomeMetrics.map(metric => (
+                          <div className="study-outcome-metric" key={metric.label}>
+                            <strong className="study-outcome-metric__value">{metric.value}</strong>
+                            <p className="study-outcome-metric__label">{metric.label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : outcomePillars.length > 0 && (
                       <div className="study-outcome-grid">
                         {outcomePillars.map(pillar => (
                           <div className="study-outcome-item" key={pillar.title}>
@@ -251,7 +292,7 @@ export default async function CaseStudyPage(props: Props) {
                       >
                         <div className="study-more-card__media">
                           <PortfolioImage
-                            image={other.heroImage}
+                            image={other.cardImage || other.heroImage}
                             sizes="(max-width: 560px) 92vw, (max-width: 900px) 46vw, 24vw"
                             eager
                           />

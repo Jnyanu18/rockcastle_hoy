@@ -47,7 +47,8 @@
   max-width: 210px;
   max-height: 96px;
   object-fit: contain;
-  filter: brightness(0);
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
   opacity: 1;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
