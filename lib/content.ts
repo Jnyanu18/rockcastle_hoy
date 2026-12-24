@@ -125,7 +125,7 @@ export const works = {
 export const clients = {
   label: "Our clients",
   logos: [
-    { name: "TBC", src: "/clients/real-tbc-nu.png" },
+    { name: "TBC", src: "/clients/real-tbc-nu-mark.png" },
     { name: "Adani Realty", src: "/clients/real-adani-realty.png" },
     { name: "BMW", src: "/clients/real-bmw.png" },
     { name: "Brookfield Properties", src: "/clients/real-brookfield-properties.png" },

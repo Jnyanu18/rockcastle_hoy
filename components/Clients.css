@@ -47,6 +47,7 @@
   max-width: 210px;
   max-height: 96px;
   object-fit: contain;
+  filter: brightness(0);
   opacity: 1;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }

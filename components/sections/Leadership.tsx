@@ -70,15 +70,6 @@ const LETTER_SLOTS: LetterSlot[] = [
   },
 ];
 
-const PHOTO_FILL_IMG = {
-  x: 10,
-  y: 52,
-  width: 240,
-  height: 238,
-  /* Top-aligned so heads and faces stay inside the letter instead of being cropped from the top. */
-  preserveAspectRatio: "xMidYMin slice",
-};
-
 const PAGE_SIZE = 4;
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -104,10 +95,10 @@ function LetterSvg({ slot, portraits, page }: { slot: LetterSlot; portraits: (Te
       <path className="leadership__letter-shape" d={slot.letterPath} fill={slot.color} fillRule="evenodd" />
       {portraits.map((member, pageIndex) => {
         if (!member) return null;
-        const isPng = member.photo.toLowerCase().endsWith(".png");
-        const imgBox = isPng ? slot.img : PHOTO_FILL_IMG;
+        /* Every portrait uses the same frame and position as the approved cutouts; none is cut to the letter outline. */
+        const imgBox = slot.img;
         return (
-          <g key={member.id} clipPath={`url(#${isPng ? frameClipId : letterClipId})`}>
+          <g key={member.id} clipPath={`url(#${frameClipId})`}>
             <g
               className="leadership__portrait-layer"
               style={{ transform: `translateX(${(pageIndex - page) * SLIDE_DISTANCE}px)`, opacity: pageIndex === page ? 1 : 0 }}
