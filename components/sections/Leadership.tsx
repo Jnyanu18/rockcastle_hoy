@@ -78,6 +78,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
    shape; the frame is a little wider than the letter because the K picture is wider than the letter. */
 const SLIDE_DISTANCE = 70;
 
+const PORTRAIT_BOX = { x: 0, y: 46, width: 262, height: 254, preserveAspectRatio: "xMidYMax meet" };
+
 function LetterSvg({ slot, portraits, page }: { slot: LetterSlot; portraits: (TeamMember | undefined)[]; page: number }) {
   const frameClipId = `clip-${slot.id}-frame`;
   const letterClipId = `clip-${slot.id}-letter`;
@@ -96,7 +98,8 @@ function LetterSvg({ slot, portraits, page }: { slot: LetterSlot; portraits: (Te
       {portraits.map((member, pageIndex) => {
         if (!member) return null;
         /* Every portrait uses the same frame and position as the approved cutouts; none is cut to the letter outline. */
-        const imgBox = slot.img;
+        /* Background-free portraits (*-portrait.png) are scaled to one common height and stand on the letter baseline. */
+        const imgBox = member.photo.endsWith("-portrait.png") ? PORTRAIT_BOX : slot.img;
         return (
           <g key={member.id} clipPath={`url(#${frameClipId})`}>
             <g
