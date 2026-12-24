@@ -128,6 +128,8 @@ export default function Footer({ reveal = true }) {
                 src="/rockcastle-logo.jpg"
                 alt="Rock Castle"
                 className="footer__logo-img"
+                loading="lazy"
+                decoding="async"
               />
             </Link>
           </div>

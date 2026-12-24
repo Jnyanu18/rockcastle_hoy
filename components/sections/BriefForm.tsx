@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSiteData } from "@/components/SiteDataProvider";
 import DotPattern from "@/components/ui/DotPattern";

@@ -26,7 +26,7 @@ export default function Awards({ awards: AWARDS_LIST }: { awards: SiteData["awar
           {track.map((item, i) => (
             <div className="aw-cell" key={`${item.id}-${i}`}>
               {/* Image file is served from public/awards/<id>.png */}
-              <img className="aw-image" src={`/awards/${item.id}.png`} alt="" draggable={false} />
+              <img className="aw-image" src={`/awards/${item.id}.png`} alt="" loading="lazy" decoding="async" draggable={false} />
               {item.year && <p className="aw-year">{item.year}</p>}
               {item.title && <p className="aw-title">{item.title}</p>}
             </div>

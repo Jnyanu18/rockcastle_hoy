@@ -199,7 +199,7 @@ export default function RecentExperiences({ embedded = false }: { embedded?: boo
       >
         <PortfolioImage
           image={item.image}
-          eager
+          eager={photoIndex < 4}
           sizes="(max-width: 760px) 60vw, 52vw"
           style={{ objectPosition: getFocalPosition(item.image?.src) }}
         />

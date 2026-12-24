@@ -8,7 +8,7 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   experimental: {
-    optimizePackageImports: ['framer-motion', 'gsap', 'lucide-react'],
+    optimizePackageImports: ['framer-motion', 'gsap'],
   },
 };
 
