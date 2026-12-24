@@ -48,7 +48,7 @@
   height: 5px;
   border-radius: 999px;
   background-color: var(--rc-orange);
-  margin-bottom: clamp(14px, 2vh, 24px);
+  margin-bottom: clamp(12px, 1.6vh, 18px);
 }
 
 .leadership__title {
@@ -58,11 +58,21 @@
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--rc-ink);
-  margin: 0 0 clamp(12px, 1.8vh, 20px) 0;
+  margin: 0 0 clamp(10px, 1.5vh, 16px) 0;
 }
 
 .leadership__title-line {
   display: block;
+}
+
+.leadership__desc {
+  max-width: 680px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.05vw, 17px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgba(21, 21, 21, 0.72);
 }
 
 .leadership__kicker {
@@ -76,7 +86,7 @@
   text-transform: uppercase;
   letter-spacing: 0.34em;
   color: rgba(21, 21, 21, 0.65);
-  margin: 0;
+  margin: 0 0 clamp(10px, 1.4vh, 16px) 0;
   padding-left: 0.34em;
 }
 

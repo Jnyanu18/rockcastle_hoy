@@ -150,18 +150,18 @@ export default function Leadership({ members }: { members: TeamMember[] }) {
       <div className="leadership__inner">
         <header className="leadership__header">
           <div className="leadership__accent-bar" aria-hidden="true" />
-          <h2 className="leadership__title">
-            <span className="leadership__title-line">
-              <SlideUpText split="words" stagger={0.02} inView once>Meet the creative minds</SlideUpText>
-            </span>
-            <span className="leadership__title-line">
-              <SlideUpText split="words" stagger={0.02} delay={0.08} inView once>behind Rock Castle</SlideUpText>
-            </span>
-          </h2>
           <p className="leadership__kicker">
             <span>Our Team</span>
             <span className="leadership__kicker-dot" aria-hidden="true" />
             <span>Our Strength</span>
+          </p>
+          <h2 className="leadership__title">
+            <SlideUpText split="words" stagger={0.02} inView once>The Minds Behind the Moments</SlideUpText>
+          </h2>
+          <p className="leadership__desc">
+            <SlideUpText split="words" stagger={0.01} delay={0.06} inView once>
+              Meet the thinkers, creators and doers who bring Rock Castle experiences to life—uniting imagination, expertise and a shared commitment to making every detail count.
+            </SlideUpText>
           </p>
         </header>
 

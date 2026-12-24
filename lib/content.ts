@@ -147,9 +147,9 @@ export const clients = {
 
 export const stats = {
   index: "03",
-  label: "Beyond the Stage",
+  label: "A Legacy Built on Experience.",
   heading:
-    "At Rock Castle, we believe every vision deserves a stage of uncompromised grandeur. From intimate VIP brand activations to stadium-scale live festivals and high-impact corporate summits, our passion lies in engineering moments that resonate far beyond the venue.",
+    "Behind every milestone is an idea brought to life, a promise delivered and a partnership strengthened. Together, they tell the story of Rock Castle—and inspire what we create next.",
   mobile: {
     label: "Brand Activations & Live Impact",
     body:

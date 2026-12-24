@@ -24,13 +24,13 @@ type DeckItem = {
   studies?: CaseStudy[];
 };
 
-// Behind every experience section with scrollable images & videos
+// Ideas Realised. Impact Delivered. section with scrollable case study cards
 const DEFAULT_ITEMS: DeckItem[] = [
   {
     art: true,
-    line1: "Behind every experience,",
-    line2: "there’s a story.",
-    desc: "From the first spark of an idea to the final moment, explore the thinking, creativity and craftsmanship behind some of our most memorable brand experiences.",
+    line1: "Ideas Realised.",
+    line2: "Impact Delivered.",
+    desc: "Every brief holds a possibility. Our case studies reveal how we turn brand ambitions into distinctive experiences—shaped by strategic thinking, thoughtful design and precision in execution.",
     studies: [],
   },
 ];

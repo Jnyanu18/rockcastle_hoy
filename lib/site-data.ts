@@ -38,9 +38,9 @@ export const initialData: SiteData = {
   about, featured, fisheye, videoSources, stats, social, contact, footer,
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
   storyIntro: {
-    line1: "Behind every experience,",
-    line2: "there’s a story.",
-    desc: "From the first spark of an idea to the final moment, explore the thinking, creativity and craftsmanship behind some of our most memorable brand experiences.",
+    line1: "Ideas Realised.",
+    line2: "Impact Delivered.",
+    desc: "Every brief holds a possibility. Our case studies reveal how we turn brand ambitions into distinctive experiences—shaped by strategic thinking, thoughtful design and precision in execution.",
   },
   categories: categories.map((item, i) => ({ ...item, order: i, status: "published" })),
   caseStudies: caseStudies.map((item, i) => ({ ...item, id: item.slug, order: i, status: "published" })),
