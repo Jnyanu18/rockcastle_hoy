@@ -29,7 +29,7 @@ const DEFAULT_ITEMS: DeckItem[] = [
   {
     art: true,
     line1: "Ideas Realised. Impact Delivered.",
-    desc: "Every brief holds a possibility. Our case studies show how we turn it into a distinctive experience.",
+    desc: "Every brief holds a possibility. Our case studies reveal how we turn brand ambitions into distinctive experiences—shaped by strategic thinking, thoughtful design and precision in execution.",
     studies: [],
   },
 ];

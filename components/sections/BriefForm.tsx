@@ -201,7 +201,7 @@ export default function BriefForm({ className = "", compact = false, active = tr
         <div className="contact-split">
           <header className="contact-intro">
             <Heading id={`${id}-heading`} className="contact-title">
-              Let’s connect
+              Let’s connect<i aria-hidden="true" />
             </Heading>
 
             <div className="contact-map">

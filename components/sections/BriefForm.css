@@ -456,3 +456,14 @@
   padding: 0 0.2em;
   color: #151515;
 }
+
+/* Orange square dot, same as the other section headings */
+.contact-title i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 3px;
+  vertical-align: super;
+  background: #ee7d2e;
+  border-radius: 1px;
+}

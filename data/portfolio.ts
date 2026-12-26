@@ -46,7 +46,7 @@ export const featured = {
 export const fisheye = {
   label: {
     kicker: "Featured work",
-    title: "Every experience tells our story.",
+    title: "Behind every experience, there’s a story.",
     caption: "07 projects · hover to explore",
     position: 0,
   },
